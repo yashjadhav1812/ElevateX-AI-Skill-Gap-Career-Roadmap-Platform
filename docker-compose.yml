@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: elevatex, POSTGRES_PASSWORD: elevatex, POSTGRES_DB: elevatex}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://elevatex:elevatex@db:5432/elevatex
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes:
+  pgdata:
