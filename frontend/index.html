@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ElevateX</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=29">
+</head>
+<body>
+
+<!-- ================= FRONT PAGE ================= -->
+<section id="land">
+  <header class="bar">
+    <div class="logo"><img class="logo-img" src="logo.png" alt="ElevateX"><span><span class="brand-el">Elevate</span><span class="brand-x">X</span></span></div>
+    <nav aria-label="Sections"><button onclick="jump('features')">Features</button><button onclick="jump('how')">How it works</button><button onclick="jump('roadmaps')">Roadmaps</button></nav>
+  </header>
+  <div class="hero">
+    <div class="hero-copy">
+      <h1><span class="hline">Find your skill gaps.</span> <span class="hline d1"><b>Build the roadmap</b></span> <span class="hline d2">to the career you want.</span></h1>
+      <p class="sub">ElevateX compares what you can prove today with what your target role needs, then turns the difference into a step-by-step learning plan.</p>
+      <div class="cta">
+        <button class="pill" onclick="focusAuth('signup')" style="padding:16px 38px;font-size:16px">Get started</button>
+      </div>
+    </div>
+
+    <div class="auth" id="authCard">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tLogin" aria-selected="true" onclick="tab('login')">Login</button>
+        <button role="tab" id="tSignup" aria-selected="false" onclick="tab('signup')">Create account</button>
+      </div>
+      <h2 id="aTitle">Welcome back</h2>
+      <p class="hint" id="aHint">Log in to open your dashboard.</p>
+      <div id="nameRow" class="hide"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="Your full name"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="pw">Password</label><div class="pw-wrap"><input id="pw" type="password" autocomplete="current-password" placeholder="At least 8 characters"><button type="button" class="pw-eye" onclick="togglePw('pw',this)" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div id="pw2Row" class="hide"><label for="pw2">Confirm password</label><div class="pw-wrap"><input id="pw2" type="password" autocomplete="new-password" placeholder="Confirm your password"><button type="button" class="pw-eye" onclick="togglePw('pw2',this)" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="pill full" id="go" onclick="submitAuth()">Login</button>
+      <button class="link" id="forgot" onclick="forgot()">Forgot password?</button>
+      <div class="or">or</div>
+      <button class="g" onclick="googleSignIn()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.3-7.7 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Sign in with Google
+      </button>
+    </div>
+  </div>
+  <section class="lsec" id="features">
+    <h2>Features</h2><p>One place to see where you stand against a target role and what to do next.</p>
+    <div class="lg">
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 1 2-5z"/></svg></div><span class="ft-meta">10 Tech Roles</span></div><h3>Career Explorer</h3><p>Browse roles across ten tech categories, see live match %, and compare up to three side by side.</p></div>
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div><span class="ft-meta">1.0× Verified</span></div><h3>Skill Assessment</h3><p>Diagnostic quizzes separate self-reported skills from skills you have actually verified.</p></div>
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6l8 2M7 8l4 8M17 10l-4 6"/></svg></div><span class="ft-meta">Prerequisite DAG</span></div><h3>Skill Gap Analyzer</h3><p>Scores readiness against role requirements and orders missing prerequisites to learn first.</p></div>
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><span class="ft-meta">4-Phase Plan</span></div><h3>Personalized roadmaps</h3><p>Phased plans built around your timeline and weekly study hours, with live progress tracking.</p></div>
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/></svg></div><span class="ft-meta">Gap-Matched</span></div><h3>Projects & Portfolio</h3><p>Practical project builds tied to your missing skills, with portfolio links stored on your profile.</p></div>
+      <div class="ft-card"><div class="ft-top"><div class="ft-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><span class="ft-meta">Live AI Tools</span></div><h3>AI career assistant</h3><p>An action-oriented mentor chat grounded in your profile, skill gaps, and roadmap—never invented skills.</p></div>
+    </div>
+  </section>
+  <section class="lsec" id="how">
+    <h2>How it works</h2><p>Four steps, each building on your saved records.</p>
+    <div class="st">
+      <div class="hw-step"><span class="hw-wm" aria-hidden="true">01</span><div class="hw-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 1 2-5z"/></svg></div><div><h3>Pick a target role</h3><p>Choose the career you want in Career Explorer and compare roles side by side.</p><span class="hw-tag">Step 1 · Career Explorer</span></div></div>
+      <div class="hw-step"><span class="hw-wm" aria-hidden="true">02</span><div class="hw-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg></div><div><h3>Prove what you know</h3><p>Pass skill assessments and attach projects or certificates as verified evidence.</p><span class="hw-tag">Step 2 · Verified 1.0×</span></div></div>
+      <div class="hw-step"><span class="hw-wm" aria-hidden="true">03</span><div class="hw-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><div><h3>See your gaps</h3><p>Missing and underdeveloped skills are scored and ranked by prerequisite order.</p><span class="hw-tag">Step 3 · Gap Analyzer</span></div></div>
+      <div class="hw-step"><span class="hw-wm" aria-hidden="true">04</span><div class="hw-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/></svg></div><div><h3>Follow your roadmap</h3><p>Check off phased tasks, build gap projects, and re-plan as your skills grow.</p><span class="hw-tag">Step 4 · My Roadmaps</span></div></div>
+    </div>
+  </section>
+  <section class="lsec" id="roadmaps">
+    <h2>Roadmaps</h2><p>Every roadmap is ordered into phases. You can pause, resume, add your own tasks and change target dates.</p>
+    <div class="ph">
+      <div class="rm-step"><div class="rm-num">01</div><div class="rm-head"><b>Foundations</b><span class="rm-pill">Prerequisite Graph</span></div><p>Prerequisite skills and core concepts ordered before dependent topics.</p></div>
+      <div class="rm-step"><div class="rm-num">02</div><div class="rm-head"><b>Practice</b><span class="rm-pill">Verified 1.0×</span></div><p>Exercises and interactive assessments that verify what you learned.</p></div>
+      <div class="rm-step"><div class="rm-num">03</div><div class="rm-head"><b>Projects</b><span class="rm-pill">Portfolio Proof</span></div><p>Gap-matched portfolio builds that prove your skills in practice.</p></div>
+      <div class="rm-step"><div class="rm-num">04</div><div class="rm-head"><b>Certification</b><span class="rm-pill">Role-Specific</span></div><p>Optional credentials, recommended only where they add real value.</p></div>
+      <div class="rm-step"><div class="rm-num">05</div><div class="rm-head"><b>Adapt</b><span class="rm-pill">Auto-Replan</span></div><p>Failed an assessment? The plan adds revision. Mastered a skill? It moves you ahead.</p></div>
+    </div>
+  </section>
+  <footer class="copy">© 2026 ElevateX — Crafted with ❤️ by Yash Jadhav from Pune, India · All rights reserved.</footer>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="app" class="hide">
+  <aside id="side">
+    <div class="logo"><img class="logo-img" src="logo.png" alt="ElevateX"><span><span class="brand-el">Elevate</span><span class="brand-x">X</span></span></div>
+    <div id="navs"></div>
+    <button class="side-logout" type="button" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" transform="scale(-1 1) translate(-24 0)"/></svg>Sign Out</button>
+  </aside>
+  <main>
+    <div class="top">
+      <button class="menu" aria-label="Open menu" onclick="side.classList.toggle('open')">&#9776;</button>
+      <div class="search"><input id="q" placeholder="Search roles, skills, sections" aria-label="Search" autocomplete="off" oninput="onSearch()"><kbd class="kb" id="kbd">Ctrl K</kbd><div id="sres" class="sres hide"></div></div>
+      <div class="sp"></div>
+      <div class="nwrap"><button class="ib" id="notifBtn" type="button" aria-label="Notifications" aria-expanded="false" onclick="toggleNotifs(event)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><span id="ndot" class="ndot hide"></span></button><div id="npanel" class="npanel hide" role="menu" aria-label="Notifications"></div></div>
+      <div class="who"><div class="av" id="avatar">U</div><span id="uname">User</span><button class="logout-btn" type="button" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" transform="scale(-1 1) translate(-24 0)"/></svg>Sign Out</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="pal" class="pal hide" role="dialog" aria-label="Quick search" onclick="if(event.target===this)closePal()"><div class="pbox"><input id="pin" placeholder="Search roles, skills, sections" aria-label="Quick search" autocomplete="off"><div id="plist"></div><div class="phint">Up and down to move, Enter to open, Esc to close</div></div></div>
+
+<!-- ================= FLOATING ASSISTANT ================= -->
+<div id="assist" class="hide">
+  <div id="chat" class="closed" role="dialog" aria-label="AI career assistant">
+    <div class="ch">
+      <svg class="hb" aria-hidden="true"><use href="#bot"/></svg>
+      <div style="flex:1;min-width:0">ElevateX AI Agent<small id="aiStatus">Checking AI agent…</small></div>
+      <button class="ch-clr" type="button" onclick="toggleChat()" aria-label="Close assistant" title="Close">✕</button>
+    </div>
+    <div id="msgs"><div class="m b">Hi! I'm your ElevateX AI Agent. I can inspect your skill gaps, build your weekly roadmap, and update your target role or skills live.</div></div>
+    <div class="sg"><button>Explain my skill gaps</button><button>Build my roadmap</button><button>What should I learn next?</button></div>
+    <div class="cf"><input id="cin" placeholder="Ask your AI career agent..." aria-label="Message"><button id="csend" onclick="send()">Send</button></div>
+  </div>
+  <button id="fab" aria-label="Open AI assistant" onclick="toggleChat()"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#bot"/></svg></button>
+  <div id="pop" class="pop" role="status" onclick="toggleChat()"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bot" viewBox="0 0 64 64"><path d="M32 14V9" stroke="#8F82F5" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="7" r="3" fill="#4FD1C5"/><rect x="8" y="23" width="6" height="13" rx="3" fill="#8F82F5"/><rect x="50" y="23" width="6" height="13" rx="3" fill="#8F82F5"/><rect x="13" y="14" width="38" height="30" rx="12" fill="#7C6BEA"/><rect x="18" y="19" width="28" height="20" rx="9" fill="#F1EEFF"/><circle cx="26" cy="27" r="3.4" fill="#7FE8D0"/><circle cx="38" cy="27" r="3.4" fill="#7FE8D0"/><path d="M27 33c3 2.4 7 2.4 10 0" fill="none" stroke="#7C6BEA" stroke-width="2" stroke-linecap="round"/><rect x="22" y="47" width="20" height="7" rx="3.5" fill="#6B5FD6"/></symbol></svg>
+</div>
+
+<script src="config.js?v=29"></script>
+<script src="app.js?v=29"></script>
+</body>
+</html>

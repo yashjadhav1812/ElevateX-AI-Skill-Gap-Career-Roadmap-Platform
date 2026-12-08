@@ -1,0 +1,825 @@
+const $=id=>document.getElementById(id);
+const ico={
+ Overview:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',
+ 'Career Explorer':'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 1 2-5z"/>',
+ 'Skill Assessment':'<path d="M9 11l3 3 8-8M4 12v7h14"/>',
+ 'Skill Gap Analyzer':'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ 'My Roadmaps':'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 000-6h-4a3 3 0 010-6h6"/>',
+ 'Projects & Portfolio':'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
+ 'Certifications':'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+ 'Job Decoder':'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
+ 'Skill Graph':'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6l8 2M7 8l4 8M17 10l-4 6"/>',
+ 'Weekly Planner':'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ 'My Profile':'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ico[n]}</svg>`;
+let mode='login',page='Overview',user=null,target=null,cmp=[],cat='All',rq='',mail='',delArm=false,skills={},gtab='gap',gsel=null,jdRes='',jdText='',gnodes=[],hpw=6,assessments=[],rmDone={},projects=[],certs=[],activity=[0,0,0,0,0,0,0],sortMatch=false,quiz=null,token=null;
+/* Reference dataset (hand-written starter data, NOT live market data). Replace with career_roles / career_required_skills tables. */
+const ROLES=[
+['Software Engineering','Software Engineer','Designs, builds and maintains software systems and services.',['Data Structures','Algorithms','Git','Testing','System Design','APIs'],['Python','Java','JavaScript']],
+['Cybersecurity','Security Analyst','Monitors systems, investigates incidents and reduces security risk.',['Networking','Linux','Threat Analysis','Incident Response','Logging & SIEM','Cryptography Basics'],['Python','Bash']],
+['AI and Machine Learning','Machine Learning Engineer','Trains, evaluates and deploys machine learning models.',['Python','Statistics','Machine Learning','Data Preprocessing','Model Evaluation','Git'],['Python']],
+['Data Science and Analytics','Data Analyst','Turns data into answers using queries, statistics and visualisation.',['SQL','Statistics','Data Visualisation','Data Cleaning','Spreadsheets'],['Python','SQL','R']],
+['Cloud Computing','Cloud Engineer','Builds and operates infrastructure on cloud platforms.',['Networking','Linux','Cloud Services','Security Basics','Scripting','Git'],['Python','Bash']],
+['DevOps and Infrastructure','DevOps Engineer','Automates build, deployment and monitoring of software.',['Linux','Git','CI/CD','Containers','Monitoring','Scripting'],['Bash','Python']],
+['Web Development','Web Developer','Builds interfaces and server logic for websites and web apps.',['HTML & CSS','JavaScript','APIs','Git','Databases','Testing'],['JavaScript','TypeScript']],
+['Mobile Application Development','Mobile App Developer','Builds apps for Android and iOS devices.',['Mobile UI','APIs','Git','Testing','Data Structures'],['Kotlin','Swift','Dart']],
+['Networking','Network Engineer','Designs and troubleshoots computer networks.',['Networking','Routing & Switching','Linux','Network Security','Troubleshooting'],['Python','Bash']],
+['Product and Business Technology','Technical Business Analyst','Connects business needs to technical solutions.',['Requirements Analysis','Communication','SQL','Data Visualisation','Process Modelling'],['SQL']]];
+const CATS=['All',...ROLES.map(r=>r[0])];
+
+function tab(m){mode=m;const s=m==='signup';
+ $('tLogin').setAttribute('aria-selected',!s);$('tSignup').setAttribute('aria-selected',s);
+ $('nameRow').classList.toggle('hide',!s);$('pw2Row').classList.toggle('hide',!s);$('forgot').classList.toggle('hide',s);
+ $('aTitle').textContent=s?'Create your account':'Welcome back';
+ $('aHint').textContent=s?'Start with your free ElevateX profile.':'Log in to open your dashboard.';
+ $('go').textContent=s?'Create account':'Login';$('pw').autocomplete=s?'new-password':'current-password';$('err').textContent='';}
+function jump(id){const el=$(id);el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});document.querySelectorAll('.bar nav button').forEach(b=>b.classList.toggle('on',b.getAttribute('onclick').includes("'"+id+"'")));}
+function focusAuth(m){tab(m);$('authCard').scrollIntoView({behavior:'smooth',block:'center'});$('email').focus();}
+async function submitAuth(){msg('');
+ const e=$('email').value.trim(),p=$('pw').value,n=$('name').value.trim();
+ if(mode==='signup'&&!n)return $('err').textContent='Enter your full name.';
+ if(!/^\S+@\S+\.\S+$/.test(e))return $('err').textContent='Enter a valid email address.';
+ if(p.length<8)return $('err').textContent='Password must be at least 8 characters.';
+ if(window.ELEVATEX_API)return remoteAuth(e,p,n);
+ const U=users();if(U===null)return msg('Browser storage is unavailable, so accounts cannot be saved or checked.');
+ const key=e.toLowerCase();
+ if(mode==='signup'){
+  if(p!==$('pw2').value)return msg('Passwords do not match.');
+  if(U[key])return msg('An account with this email already exists. Use Login.');
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  U[key]={name:n,salt:b64(salt),hash:await hashPw(p,salt)};
+  try{localStorage.setItem('ex_users',JSON.stringify(U));}catch(x){return msg('Could not save the account in this browser.');}
+  tab('login');$('email').value=e;$('pw').value='';$('pw2').value='';msg('Account created. Log in to continue.',true);return;}
+ const a=U[key];
+ if(!a)return msg('No account found for this email. Create an account first.');
+ const salt=Uint8Array.from(atob(a.salt),c=>c.charCodeAt(0));
+ if(await hashPw(p,salt)!==a.hash)return msg('Incorrect email or password.');
+ enter(a.name,key);}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=new TextEncoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+async function hashPw(p,salt){const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256));}
+function users(){try{return JSON.parse(localStorage.getItem('ex_users')||'{}');}catch(e){return null;}}
+function msg(t,ok){const x=$('err');x.textContent=t;x.style.color=ok?'var(--ok)':'';}
+function googleSignIn(){
+ const api=window.ELEVATEX_API||'http://localhost:8000';
+ const url=api+'/api/auth/google/login?frontend_redirect='+encodeURIComponent(location.href.split('#')[0]);
+ const w=520,h=640,left=Math.max(0,(screen.width-w)/2),top=Math.max(0,(screen.height-h)/2);
+ const pop=window.open(url,'elevatex_google_auth',`width=${w},height=${h},left=${left},top=${top}`);
+ if(!pop){location.href=url;}
+}
+window.addEventListener('message',e=>{
+ const d=e.data;
+ if(d&&d.type==='elevatex_google_auth'&&d.access_token){token=d.access_token;msg('');enter(d.name,d.email);}
+});
+function checkGoogleHash(){
+ if(!location.hash.includes('google_token='))return;
+ const p=new URLSearchParams(location.hash.slice(1));
+ const t=p.get('google_token'),n=p.get('name'),em=p.get('email');
+ if(t){history.replaceState(null,'',location.pathname+location.search);token=t;enter(n||'User',em||'');}
+}
+function forgot(){$('err').textContent='Password reset email needs the backend email service. Not configured yet.';}
+function saveSession(){try{if(user)localStorage.setItem('ex_session',JSON.stringify({user,mail,token,page}));}catch(e){}}
+function restoreSession(){
+ if(user)return;
+ try{
+  const raw=localStorage.getItem('ex_session');
+  if(!raw)return;
+  const s=JSON.parse(raw);
+  if(s&&s.user){token=s.token||null;enter(s.user,s.mail||'',s.page||'Overview');}
+ }catch(e){}
+}
+function enter(name,em,startPage){user=name;mail=em||'';if(startPage&&ico[startPage])page=startPage;loadState();saveSession();chatSeen=false;schedPop();$('land').classList.add('hide');$('app').classList.remove('hide');$('assist').classList.remove('hide');
+ $('uname').textContent=name;$('avatar').textContent=name[0].toUpperCase();nav();render();initAI();pullRemoteState();}
+function logout(){stopPop();user=null;token=null;page='Overview';try{localStorage.removeItem('ex_session');}catch(e){}$('app').classList.add('hide');$('assist').classList.add('hide');$('land').classList.remove('hide');$('pw').value='';}
+function nav(){$('navs').innerHTML=Object.keys(ico).map(n=>`<button class="nav" ${n===page?'aria-current="page"':''} onclick="go('${n}')">${svg(n)}${n}</button>`).join('');updateNotifDot();}
+function go(n){page=n;saveSession();closeNotifs();nav();render();side.classList.remove('open');}
+
+const kp=[['Skills assessed','M9 11l3 3 8-8'],['Skills mastered','M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'],['Active goals','M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M12 12h.01'],['Projects completed','M3 7h18v13H3zM9 7V4h6v3'],['Certifications earned','M12 9m-6 0a6 6 0 1012 0 6 6 0 10-12 0M8.5 14L7 22l5-3 5 3-1.5-8']];
+function render(){
+ const v=$('view');
+ if(page==='Career Explorer')return explorer(v);
+ if(page==='My Profile')return profile(v);
+ if(page==='Skill Assessment')return assessView(v);
+ if(page==='My Roadmaps')return roadmapView(v);
+ if(page==='Projects & Portfolio')return projectsView(v);
+ if(page==='Certifications')return certsView(v);
+ if(GT[page]){gtab=GT[page];return gap(v);}
+ if(page==='Skill Gap Analyzer')return gap(v);
+ const ro=target&&roleByName(target),rd=ro?readiness(ro):null,top=Object.keys(skills).sort((a,b)=>skScore(b)-skScore(a))[0],crit=ro?learnOrder(ro)[0]:null;
+ const assessedCount=new Set(assessments.map(a=>a.skill)).size;
+ const masteredCount=Object.keys(skills).filter(s=>skills[s]?.verified&&skScore(s)>=0.75).length;
+ const projDoneCount=projects.filter(p=>p.status==='Completed').length;
+ const certCount=certs.length;
+ const kvals=[assessedCount,masteredCount,target?1:0,projDoneCount,certCount];
+ const rm=ro?roadmapStats(ro):null;
+ const actMax=Math.max(1,...activity),actTotal=activity.reduce((a,b)=>a+b,0);
+ const acts=[];
+ if(!target)acts.push({t:'Pick a target career in Career Explorer',d:'Needed before gap analysis and roadmaps can personalize to your goal.',fn:"go('Career Explorer')"});
+ if(!Object.keys(skills).length)acts.push({t:'Add your current skills',d:'Enter your existing technical skills to compute role match and gaps.',fn:"go('Skill Gap Analyzer')"});
+ if(!assessedCount)acts.push({t:'Take your first skill assessment',d:'Pass a quick quiz to verify a skill and double its readiness weight.',fn:"go('Skill Assessment')"});
+ if(ro&&(!rm||rm.pct<100))acts.push({t:`Follow your ${ro[1]} roadmap`,d:rm?`${rm.done}/${rm.total} tasks completed so far.`:'Start Phase 1 foundations.',fn:"go('My Roadmaps')"});
+ if(!projDoneCount)acts.push({t:'Build a gap-matched project',d:'Turn missing skills into portfolio evidence.',fn:"go('Projects & Portfolio')"});
+ const kdest=['Skill Assessment','Skill Gap Analyzer','Career Explorer','Projects & Portfolio','Certifications'];
+ const todayIdx=(new Date().getDay()+6)%7;
+ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ v.innerHTML=`<div class="dash-hero card">
+  <div><span class="tag ${target?'sh':''}">${target?'Goal: '+esc(target):'No target role yet'}</span><h1 class="pt" style="margin-top:8px">Welcome back, ${esc(user)}</h1><p class="note" style="margin:4px 0 0">Every metric updates live from your saved skills, assessments, roadmap, and projects.</p></div>
+  <div class="dash-acts"><button class="pill" onclick="go('${target?'My Roadmaps':'Career Explorer'}')">${target?'Open Roadmap':'Pick Target Role'}</button><button class="sec" style="border-radius:999px;padding:10px 18px;font-size:13px" onclick="go('Skill Assessment')">Take Assessment</button></div>
+ </div>
+ <div class="grid kpis">${kp.map((k,idx)=>`<div class="card kpi" style="cursor:pointer" onclick="go('${kdest[idx]}')"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${k[1]}"/></svg></div><div class="n">${kvals[idx]}</div><div class="l">${k[0]}</div></div>`).join('')}</div>
+ <div class="grid two">
+  <div class="card"><h3>Career readiness</h3><div class="ring">
+   <svg viewBox="0 0 120 120"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#e879f9"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff18" stroke-width="14"/><circle class="ring-prog" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${rd?rd.score*3.14:0} 314" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">${rd?rd.score+'%':'N/A'}</text></svg>
+   <div class="rows"><div><span>Target role</span><b>${target?esc(target):'Not set'}</b></div><div><span>Strongest skill</span><b>${top?esc(top)+' ('+esc(skills[top].level)+(skills[top].verified?' · ✓':'')+')':'None yet'}</b></div><div><span>Critical gap</span><b>${crit?esc(crit):'None'}</b></div></div></div>
+   <p class="note" style="margin-top:12px">${rd?'Your skills against '+esc(target)+' requirements. Self-reported skills count at 0.5× until verified by assessment.':'Set a target role in Career Explorer and add your skills in Skill Gap Analyzer to calculate readiness.'}</p></div>
+  <div class="card"><h3>Recommended next steps</h3>
+   ${acts.slice(0,3).map(a=>`<div class="act act-go" onclick="${a.fn}"><i></i><div style="flex:1">${esc(a.t)}<small>${esc(a.d)}</small></div><span class="act-arr" aria-hidden="true">→</span></div>`).join('')||'<div class="empty">You are on track! Try decoding a real job description in Job Decoder.</div>'}</div>
+ </div>
+ <div class="grid three">
+  <div class="card"><h3>Weekly learning activity</h3><div class="bars">${activity.map((n,i)=>`<div class="${n?'on':''} ${i===todayIdx?'today':''}" style="height:${n?Math.max(16,Math.round(n/actMax*100)):6}%" title="${days[i]}: ${n} action(s)"></div>`).join('')}</div><div class="days">${days.map((d,i)=>`<span class="${i===todayIdx?'today':''}">${d}</span>`).join('')}</div><p class="note">${actTotal?`${actTotal} learning action(s) logged this week.`:'No activity logged yet this week.'}</p></div>
+  <div class="card"><h3>Roadmap progress</h3>${rm?`<div class="rows"><div><span>Target</span><b>${esc(ro[1])}</b></div><div><span>Completed</span><b>${rm.done} / ${rm.total} tasks (${rm.pct}%)</b></div></div><div class="bar2" style="margin-top:12px"><i style="width:${rm.pct}%"></i></div><button class="pill" style="margin-top:14px" onclick="go('My Roadmaps')">Open roadmap</button>`:`<div class="empty">No roadmap yet.<br><button onclick="go('My Roadmaps')">Create a roadmap</button></div>`}</div>
+  <div class="card"><h3>Recent assessments</h3>${assessments.length?`<div class="rows">${assessments.slice(0,4).map(a=>`<div><span>${esc(a.skill)}</span><span class="tag ${a.passed?'badge-ok':'badge-warn'}">${a.score}/${a.total} · ${a.passed?esc(a.level):'Retry'}</span></div>`).join('')}</div><button class="sec" style="margin-top:14px;border-radius:999px;padding:7px 14px;font-size:12px" onclick="go('Skill Assessment')">Take another</button>`:`<div class="empty">No assessments taken.<br><button onclick="go('Skill Assessment')">Start assessment</button></div>`}</div>
+ </div>`;}
+
+function explorer(v){
+ const hasSkills=Object.keys(skills).length>0;
+ let list=ROLES.map((r,i)=>[r,i,readiness(r).score]).filter(([r])=>(cat==='All'||r[0]===cat)&&(!rq||[r[0],r[1],r[2],...r[3],...r[4]].join(' ').toLowerCase().includes(rq.toLowerCase())));
+ if(sortMatch)list.sort((a,b)=>b[2]-a[2]);
+ const topRec=hasSkills?[...ROLES].map(r=>({name:r[1],cat:r[0],score:readiness(r).score})).sort((a,b)=>b.score-a.score).slice(0,3):[];
+ const sel=cmp.map(i=>ROLES[i]);
+ const common=sel.length>1?sel[0][3].filter(s=>sel.every(r=>r[3].includes(s))):[];
+ v.innerHTML=`<h1 class="pt">Career Explorer</h1><p>Browse roles, view skill-based career recommendations, set a target career, and compare up to three.</p>
+ ${topRec.length?`<div class="card" style="margin-bottom:16px"><h3>Recommended careers for your current skills</h3><div class="tags">${topRec.map(r=>`<button class="tag ${target===r.name?'sh':''}" style="cursor:pointer;border:1px solid #a66bfa55" onclick="target='${r.name}';saveState();render()">${esc(r.name)} · ${r.score}% match</button>`).join('')}</div><p class="note" style="margin-top:8px">Click a recommendation to set it as your target role.</p></div>`:''}
+ ${rq?`<p class="note" style="margin:0 0 12px">${list.length} role(s) match “${esc(rq)}”. <button class="link" onclick="rq='';render()">Clear search</button></p>`:''}
+ <div class="cats">${CATS.map(c=>`<button aria-pressed="${c===cat}" onclick="cat=this.dataset.c;render()" data-c="${c}">${c}</button>`).join('')}<button aria-pressed="${sortMatch}" onclick="sortMatch=!sortMatch;render()">${sortMatch?'Sorted: Best Match':'Sort by Best Match'}</button></div>
+ <div class="grid rg">${list.map(([r,i,sc])=>`<div class="card rc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="tag">${r[0]}</span>${hasSkills?`<span class="tag ${sc>=40?'sh':''}">${sc}% match</span>`:''}</div><h3 style="margin-top:10px">${r[1]}</h3><p>${r[2]}</p>
+ <div class="tags">${r[3].map(s=>`<span class="tag ${skScore(s)>=0.4?'sh':''}">${s}</span>`).join('')}</div><p>Common languages: ${r[4].join(', ')}</p>
+ <div class="row"><button class="pill" onclick="setT(${i})">${target===r[1]?'Target role':'Set as target'}</button><button class="sec" aria-pressed="${cmp.includes(i)}" onclick="cmpT(${i})">${cmp.includes(i)?'Remove from compare':'Compare'}</button></div></div>`).join('')}</div>
+ ${sel.length?`<div class="card" style="margin-top:16px"><h3>Compare roles (${sel.length}/3)</h3><div class="tw"><table><tr><th></th>${sel.map(r=>`<th>${r[1]}</th>`).join('')}</tr>
+ <tr><td>Required skills</td>${sel.map(r=>`<td><div class="tags">${r[3].map(s=>`<span class="tag ${common.includes(s)?'sh':''}">${s}</span>`).join('')}</div></td>`).join('')}</tr>
+ <tr><td>Languages</td>${sel.map(r=>`<td>${r[4].join(', ')}</td>`).join('')}</tr>
+ <tr><td>Your skill match</td>${sel.map(r=>`<td>${hasSkills?readiness(r).score+'%':'Add skills to score'}</td>`).join('')}</tr></table></div>
+ <p class="note">${sel.length>1?(common.length?'Shared skills (filled): '+common.join(', ')+'. Learning these helps every selected path.':'These roles share no listed skills.'):'Select a second role to see shared skills.'}</p></div>`:''}`;}
+function setT(i){target=ROLES[i][1];bumpActivity();saveState();render();}
+function cmpT(i){const k=cmp.indexOf(i);if(k>=0)cmp.splice(k,1);else if(cmp.length<3)cmp.push(i);render();}
+let sugs=[];
+function searchSug(q){q=q.trim().toLowerCase();if(!q)return[];const out=[];
+ Object.keys(ico).forEach(s=>{if(s.toLowerCase().includes(q))out.push(['Section',s]);});
+ ROLES.forEach(r=>{if(r[1].toLowerCase().includes(q)||r[0].toLowerCase().includes(q))out.push(['Role',r[1]]);});
+ const sk=new Set();ROLES.forEach(r=>r[3].forEach(s=>{if(s.toLowerCase().includes(q))sk.add(s);}));sk.forEach(s=>out.push(['Skill',s]));
+ return out.slice(0,8);}
+function onSearch(){const q=$('q').value;sugs=searchSug(q);const b=$('sres');
+ if(!q.trim()){b.classList.add('hide');return;}
+ b.innerHTML=sugs.map((s,i)=>`<button onclick="pick(${i})"><span>${esc(s[1])}</span><small>${s[0]}</small></button>`).join('')+`<button onclick="runSearch()"><span>Search roles for “${esc(q.trim())}”</span><small>Enter</small></button>`;
+ b.classList.remove('hide');}
+function toRoles(t){closeSearch();rq=t;cat='All';page='Career Explorer';nav();render();side.classList.remove('open');}
+function pick(i){const s=sugs[i];if(s[0]==='Section'){closeSearch();go(s[1]);}else toRoles(s[1]);}
+function runSearch(){const q=$('q').value.trim();if(q)toRoles(q);}
+function closeSearch(){$('sres').classList.add('hide');}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();if(e.key==='Escape')closeSearch();});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))closeSearch();if(!e.target.closest('.nwrap'))closeNotifs();});
+let notifsRead=false;
+function getNotifs(){
+ const list=[];
+ const ro=target&&roleByName(target);
+ const unv=Object.keys(skills).filter(s=>!skills[s]?.verified);
+ if(!target)list.push({t:'Set a target career',d:'Pick a role in Career Explorer to unlock personalized gaps & roadmaps.',sec:'Career Explorer'});
+ if(!Object.keys(skills).length)list.push({t:'Add your current skills',d:'Enter your skills in Skill Gap Analyzer to compute role readiness.',sec:'Skill Gap Analyzer'});
+ if(unv.length)list.push({t:`${unv.length} unverified skill(s)`,d:'Pass a Skill Assessment (≥ 2/3) to upgrade from 0.5× to 1.0× weight.',sec:'Skill Assessment'});
+ if(ro){
+  const rm=roadmapStats(ro);
+  if(rm.done<rm.total)list.push({t:`${ro[1]} roadmap: ${rm.pct}%`,d:`${rm.done}/${rm.total} tasks completed. Keep going!`,sec:'My Roadmaps'});
+ }
+ if(assessments.length){
+  const a=assessments[0];
+  list.push({t:`Latest assessment: ${a.skill}`,d:`Scored ${a.score}/${a.total} (${a.passed?'Verified '+a.level:'Needs revision'}).`,sec:'Skill Assessment'});
+ }
+ return list;
+}
+function updateNotifDot(){
+ const d=$('ndot');if(!d)return;
+ d.classList.toggle('hide',notifsRead||!getNotifs().length);
+}
+function renderNotifs(){
+ const p=$('npanel');if(!p)return;
+ const items=getNotifs();
+ p.innerHTML=`<div class="nhead"><b>Notifications (${items.length})</b>${items.length?`<button type="button" class="link" style="margin:0" onclick="notifsRead=true;updateNotifDot();closeNotifs()">Mark read</button>`:''}</div>`+
+  (items.length?items.map(n=>`<button type="button" class="nitem" onclick="notifsRead=true;go('${n.sec}')"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join(''):'<p class="note" style="margin:6px 4px">You are all caught up!</p>');
+}
+function toggleNotifs(e){
+ if(e)e.stopPropagation();
+ const p=$('npanel'),b=$('notifBtn');if(!p||!b)return;
+ const open=p.classList.contains('hide');
+ if(open){renderNotifs();p.classList.remove('hide');b.setAttribute('aria-expanded','true');}
+ else closeNotifs();
+}
+function closeNotifs(){
+ const p=$('npanel'),b=$('notifBtn');if(!p||!b)return;
+ p.classList.add('hide');b.setAttribute('aria-expanded','false');
+}
+function profile(v){const local=!(window.ELEVATEX_API);
+ v.innerHTML=`<h1 class="pt">My Profile</h1><p>Your account details.</p><div class="card" style="max-width:560px"><div class="ring" style="margin-bottom:18px"><div class="av" style="width:56px;height:56px;font-size:22px;flex:none">${esc(user[0].toUpperCase())}</div><div class="rows" style="flex:1"><div><span>Name</span>${esc(user)}</div><div><span>Email</span>${esc(mail||'Not available')}</div><div><span>Account stored</span>${local?'In this browser only':'On the server'}</div></div></div>
+ ${local?`<button class="pill" style="background:var(--bad)" onclick="delAcc()">${delArm?'Click again to delete permanently':'Delete account'}</button>`:'<p class="note">Account deletion for server accounts is not built yet.</p>'}</div>`;}
+function delAcc(){if(!delArm){delArm=true;profile($('view'));return;}
+ const U=users();if(U&&mail){delete U[mail.toLowerCase()];try{localStorage.setItem('ex_users',JSON.stringify(U));}catch(e){}}
+ delArm=false;logout();}
+/* ---- Skill model: reference data, hand-written, NOT live market data ---- */
+const LV={Beginner:.25,Developing:.5,Proficient:.85};
+const PRE={'Programming Basics':[],'Python':['Programming Basics'],'JavaScript':['Programming Basics'],'Data Structures':['Programming Basics'],'Algorithms':['Data Structures'],'APIs':['Programming Basics'],'Testing':['Programming Basics'],'Scripting':['Programming Basics'],'System Design':['Algorithms','APIs','Databases'],'Databases':['SQL'],'SQL':[],'Statistics':[],'Machine Learning':['Statistics','Python'],'Data Preprocessing':['Python','Statistics'],'Model Evaluation':['Machine Learning'],'Spreadsheets':[],'Data Cleaning':['Spreadsheets'],'Data Visualisation':['Data Cleaning'],'Networking':[],'Linux':[],'Git':[],'Cloud Services':['Networking','Linux'],'Containers':['Linux'],'CI/CD':['Git','Scripting'],'Monitoring':['Linux'],'Logging & SIEM':['Linux','Networking'],'Threat Analysis':['Networking'],'Incident Response':['Networking','Logging & SIEM'],'Security Basics':['Networking'],'Network Security':['Networking'],'Routing & Switching':['Networking'],'Troubleshooting':['Networking'],'Cryptography Basics':[],'HTML & CSS':[],'Mobile UI':['Programming Basics'],'Requirements Analysis':[],'Communication':[],'Process Modelling':[]};
+const ALIAS={'Python':['python'],'JavaScript':['javascript','node.js','nodejs'],'SQL':['sql','postgres'],'Git':['git','github'],'Linux':['linux','unix'],'Networking':['networking','tcp/ip'],'Containers':['docker','kubernetes','container'],'CI/CD':['ci/cd','jenkins','github actions','continuous integration'],'Cloud Services':['aws','azure','gcp','google cloud','cloud'],'Machine Learning':['machine learning','deep learning','tensorflow','pytorch','scikit'],'Statistics':['statistic'],'Data Visualisation':['tableau','power bi','visualis','visualiz'],'Testing':['unit test','testing','pytest','jest'],'APIs':['api','restful'],'Databases':['database'],'Data Structures':['data structures'],'Algorithms':['algorithm'],'System Design':['system design','distributed systems'],'Scripting':['bash','shell script','scripting'],'Monitoring':['monitoring','prometheus','grafana'],'Logging & SIEM':['siem','splunk'],'Incident Response':['incident response'],'Threat Analysis':['threat'],'Cryptography Basics':['cryptograph','encryption'],'HTML & CSS':['html','css'],'Spreadsheets':['excel','spreadsheet'],'Requirements Analysis':['requirements'],'Communication':['communication','stakeholder'],'Process Modelling':['bpmn','process model'],'Data Cleaning':['data cleaning','data wrangling'],'Data Preprocessing':['preprocessing','feature engineering'],'Model Evaluation':['model evaluation','cross-validation'],'Security Basics':['security'],'Network Security':['firewall','network security'],'Routing & Switching':['routing','switching','bgp','ospf'],'Troubleshooting':['troubleshoot'],'Mobile UI':['android','ios','swift','kotlin','flutter']};
+const stKey=()=>'ex_state:'+(mail||'').toLowerCase();
+const skKey=()=>'ex_skills:'+(mail||'').toLowerCase();
+function bumpActivity(){const idx=(new Date().getDay()+6)%7;activity[idx]=(activity[idx]||0)+1;}
+function loadState(){
+ target=null;hpw=6;skills={};assessments=[];rmDone={};projects=[];certs=[];activity=[0,0,0,0,0,0,0];
+ try{
+  const raw=localStorage.getItem(stKey());
+  if(raw){
+   const d=JSON.parse(raw);
+   target=d.target||null;hpw=d.hpw||6;skills=d.skills||{};assessments=d.assessments||[];
+   rmDone=d.rmDone||{};projects=d.projects||[];certs=d.certs||[];
+   if(Array.isArray(d.activity)&&d.activity.length===7)activity=d.activity;
+   return;
+  }
+  const leg=localStorage.getItem(skKey());
+  if(leg)skills=JSON.parse(leg);
+ }catch(e){}
+}
+function saveState(skipRemote){
+ try{
+  localStorage.setItem(stKey(),JSON.stringify({target,hpw,skills,assessments,rmDone,projects,certs,activity}));
+ }catch(e){}
+ if(!skipRemote&&token)pushRemoteState();
+}
+async function pullRemoteState(){
+ if(!token)return;
+ try{
+  const r=await fetch(aiBase()+'/api/profile/state',{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)return;
+  const d=await r.json();
+  if(d.target_role||Object.keys(d.skills||{}).length||(d.assessments||[]).length||(d.projects||[]).length||(d.certs||[]).length){
+   target=d.target_role||target;hpw=d.hours_per_week||hpw;
+   skills=Object.keys(d.skills||{}).length?d.skills:skills;
+   assessments=(d.assessments||[]).length?d.assessments:assessments;
+   rmDone=Object.keys(d.roadmap_done||{}).length?d.roadmap_done:rmDone;
+   projects=(d.projects||[]).length?d.projects:projects;
+   certs=(d.certs||[]).length?d.certs:certs;
+   if(Array.isArray(d.activity)&&d.activity.some(x=>x>0))activity=d.activity;
+   saveState(true);
+   render();
+  }else if(target||Object.keys(skills).length){
+   pushRemoteState();
+  }
+ }catch(e){}
+}
+async function pushRemoteState(){
+ if(!token)return;
+ try{
+  await fetch(aiBase()+'/api/profile/state',{
+   method:'PUT',
+   headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+   body:JSON.stringify({target_role:target,hours_per_week:hpw,skills,assessments,roadmap_done:rmDone,projects,certs,activity})
+  });
+ }catch(e){}
+}
+function roleByName(n){return ROLES.find(r=>r[1]===n);}
+function skScore(s){const k=skills[s];return k?LV[k.level]*(k.verified?1:.5):0;}
+function status(s){const k=skills[s];return !k?'Missing':(k.verified?'Verified ':'')+k.level+(k.verified?'':' (self-reported)');}
+function readiness(role){const rows=role[3].map(s=>({s,sc:skScore(s)}));return{score:Math.round(100*rows.reduce((a,r)=>a+r.sc,0)/rows.length),rows};}
+function depth(s,m){if(m[s]!==undefined)return m[s];const p=PRE[s]||[];return m[s]=p.length?1+Math.max(...p.map(x=>depth(x,m))):0;}
+function chain(role){const set=new Set();const add=s=>{if(set.has(s))return;set.add(s);(PRE[s]||[]).forEach(add);};role[3].forEach(add);return[...set];}
+function learnOrder(role){const m={};return chain(role).filter(s=>skScore(s)<.4).sort((a,b)=>depth(a,m)-depth(b,m));}
+function setTn(n){target=n||null;gsel=null;saveState();render();}
+function addSk(){const s=$('ask').value,l=$('alv').value;const prev=skills[s];skills[s]={level:l,verified:prev&&prev.level===l?!!prev.verified:false};bumpActivity();saveState();render();}
+function rmSk(i){delete skills[Object.keys(skills)[i]];saveState();render();}
+function selN(i){const s=gnodes[i];gsel=gsel===s?null:s;render();}
+const GT={'Job Decoder':'jd','Skill Graph':'graph','Weekly Planner':'plan'};
+function gap(v){
+ const role=target&&roleByName(target);
+ const T=[['gap','Gap analysis'],['graph','Dependency graph'],['jd','Job description decoder'],['plan','Weekly plan']];
+ let b='';
+ if(gtab==='jd')b=jdView();
+ else if(!role)b=`<div class="card"><div class="empty">Choose a target role above to see your gaps.</div></div>`;
+ else if(gtab==='gap')b=gapView(role);
+ else if(gtab==='graph')b=graphView(role);
+ else b=planView(role);
+ v.innerHTML=`<h1 class="pt">${GT[page]?page:'Skill Gap Analyzer'}</h1><p>Compare your skills with a target role. Levels you enter are self-reported until an assessment verifies them.</p>
+ <div style="max-width:420px;margin-bottom:14px;${gtab==='jd'?'display:none':''}"><label for="rsel" style="margin-top:0">Target role</label><select id="rsel" onchange="setTn(this.value)"><option value="">Choose a role</option>${ROLES.map(r=>`<option ${r[1]===target?'selected':''}>${r[1]}</option>`).join('')}</select></div>
+ ${GT[page]?'':`<div class="cats">${T.map(t=>`<button aria-pressed="${gtab===t[0]}" onclick="gtab='${t[0]}';render()">${t[1]}</button>`).join('')}</div>`}${b}`;}
+function gapView(role){const rd=readiness(role),ks=Object.keys(skills),lo=learnOrder(role);
+ return `<div class="grid two"><div class="card"><h3>Readiness for ${role[1]}: ${rd.score}%</h3><p class="note" style="margin:0 0 12px">Formula: each required skill scores its level (Beginner 0.25, Developing 0.5, Proficient 0.85) × evidence (self-reported 0.5, assessment-verified 1). Readiness is the average over ${role[3].length} equally weighted skills. It is not a hiring probability.</p>
+ <div class="rows">${rd.rows.map(r=>`<div style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">${r.s}</b><span>${status(r.s)}</span></div><div class="bar2" style="margin-top:6px"><i style="width:${Math.round(r.sc*100)}%"></i></div></div>`).join('')}</div></div>
+ <div class="card"><h3>Your skills</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ask" style="flex:2;min-width:140px" aria-label="Skill">${Object.keys(PRE).sort().map(s=>`<option>${s}</option>`).join('')}</select><select id="alv" style="flex:1;min-width:110px" aria-label="Level">${Object.keys(LV).map(l=>`<option>${l}</option>`).join('')}</select><button class="pill" onclick="addSk()">Add</button></div>
+ <div class="tags" style="margin-top:14px">${ks.length?ks.map((s,i)=>`<span class="tag ${skills[s].verified?'sh':''}">${esc(s)}: ${esc(skills[s].level)}${skills[s].verified?' ✓':''}<button class="link" style="margin:0 0 0 6px" aria-label="Remove ${esc(s)}" onclick="rmSk(${i})">×</button></span>`).join(''):'<span class="note">No skills added yet.</span>'}</div>
+ <p class="note">Self-reported skills count at 0.5× weight. Pass a <button type="button" class="link" style="margin:0" onclick="go('Skill Assessment')">Skill Assessment</button> to verify a skill for 1.0× weight.</p></div></div>
+ <div class="card" style="margin-top:16px"><h3>Learn first</h3><p class="note" style="margin:0 0 10px">Skills still below the threshold, ordered so prerequisites come before the skills that need them.</p><div class="tags">${lo.length?lo.map((s,i)=>`<span class="tag">${i+1}. ${s}</span>`).join(''):'<span class="note">No gaps left for this role.</span>'}</div></div>`;}
+function graphView(role){const nodes=chain(role),m={};nodes.forEach(s=>depth(s,m));gnodes=nodes;
+ const cols={};nodes.forEach(s=>(cols[m[s]]=cols[m[s]]||[]).push(s));
+ const W=170,H=44,gx=70,gy=16,pos={};
+ Object.keys(cols).forEach(d=>cols[d].forEach((s,i)=>{pos[s]={x:20+d*(W+gx),y:20+i*(H+gy)};}));
+ const md=Math.max(...Object.keys(cols)),rm=Math.max(...Object.values(cols).map(c=>c.length));
+ const w=40+(md+1)*(W+gx)-gx,h=40+rm*(H+gy)-gy;
+ const up=new Set();const a=x=>{if(up.has(x))return;up.add(x);(PRE[x]||[]).forEach(a);};if(gsel)a(gsel);
+ const dim=s=>gsel&&!up.has(s);
+ let e='';nodes.forEach(s=>(PRE[s]||[]).forEach(p=>{const on=gsel&&up.has(s)&&up.has(p);e+=`<line x1="${pos[p].x+W}" y1="${pos[p].y+H/2}" x2="${pos[s].x}" y2="${pos[s].y+H/2}" stroke="${on?'#7929E8':'#cfc4e0'}" stroke-width="${on?2.5:1.5}" opacity="${gsel&&!on?.35:1}"/>`;}));
+ const n=nodes.map((s,i)=>{const k=skills[s],f=k?(k.verified?'#7929E8':'#F1E7FF'):'#fff',t=k&&k.verified?'#fff':'#5100A8';
+ return `<g class="gn" tabindex="0" role="button" aria-label="${s}" opacity="${dim(s)?.35:1}" onclick="selN(${i})" onkeydown="if(event.key==='Enter')selN(${i})"><rect x="${pos[s].x}" y="${pos[s].y}" width="${W}" height="${H}" rx="12" fill="${f}" stroke="${s===gsel?'#5100A8':'#cfc4e0'}" stroke-width="${s===gsel?2.5:1.2}"/><text x="${pos[s].x+14}" y="${pos[s].y+H/2+4}" fill="${t}">${s}</text>${role[3].includes(s)?`<circle cx="${pos[s].x+W-14}" cy="${pos[s].y+H/2}" r="4" fill="#7929E8"/>`:''}</g>`;}).join('');
+ let info='';if(gsel){const dep=nodes.filter(x=>(PRE[x]||[]).includes(gsel));
+ info=`<p class="act" style="margin-top:14px"><i></i><span><b>${gsel}</b> ${role[3].includes(gsel)?'is required by this role.':'is not listed for this role but is a prerequisite.'} It builds on: ${(PRE[gsel]||[]).join(', ')||'nothing else in this map'}. It unlocks: ${dep.join(', ')||'nothing further for this role'}. Your level: ${status(gsel)}.</span></p>`;}
+ return `<div class="card"><h3>Prerequisite graph for ${role[1]}</h3><p class="note" style="margin:0 0 10px">Arrows run from a prerequisite to the skill that builds on it. Click a skill to highlight its prerequisites. A dot marks skills the role requires; light purple is self-reported, white is missing. The prerequisite map is hand-written reference data.</p><div class="tw"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="max-width:none">${e}${n}</svg></div>${info}</div>`;}
+function has(l,t){let i=-1;while((i=l.indexOf(t,i+1))>=0){if(i===0||!/[a-z0-9]/.test(l[i-1]))return true;}return false;}
+function decode(t){t=t.slice(0,20000);const pre=/prefer|nice to have|bonus|a plus|desirable|good to have/i,req=new Set(),pf=new Set();
+ t.split(/[.;!?\n]+/).forEach(x=>{const l=x.toLowerCase();Object.entries(ALIAS).forEach(([s,al])=>{if(al.some(a=>has(l,a)))(pre.test(l)?pf:req).add(s);});});
+ pf.forEach(s=>{if(req.has(s))pf.delete(s);});
+ const ex=t.match(/(\d+)\s*(\+|-\s*\d+|to\s*\d+)?\s*years?/i),ce=[...new Set(t.match(/(CISSP|CEH|CCNA|CCNP|PMP|CKAD|CKA|Security\+|AWS Certified [A-Za-z]+(?: [A-Za-z]+)?)/g)||[])];
+ return{req:[...req],pf:[...pf],ex:ex?ex[0]:null,ce};}
+function runJd(){jdText=$('jd').value;
+ if(!jdText.trim()){jdRes='<div class="card" style="margin-top:16px"><div class="empty">Paste a job description first.</div></div>';render();return;}
+ const d=decode(jdText),chip=s=>`<span class="tag ${skScore(s)>=.4?'sh':''}">${s} · ${status(s)}</span>`;
+ const mt=d.req.length?Math.round(100*d.req.reduce((a,s)=>a+skScore(s),0)/d.req.length)+'%':'N/A';
+ jdRes=`<div class="card" style="margin-top:16px"><h3>Match with your skills: ${mt}</h3><p class="note" style="margin:0 0 10px">Same formula as the gap analysis, over the required skills found. Filled chips are skills you have at a usable level.</p>
+ <p class="note"><b>Required (${d.req.length})</b></p><div class="tags">${d.req.map(chip).join('')||'<span class="note">No known skills found.</span>'}</div>
+ <p class="note"><b>Preferred (${d.pf.length})</b></p><div class="tags">${d.pf.map(chip).join('')||'<span class="note">None found.</span>'}</div>
+ <p class="note"><b>Experience mentioned:</b> ${d.ex?esc(d.ex):'none found'}<br><b>Certifications mentioned:</b> ${d.ce.length?d.ce.map(esc).join(', '):'none found'}</p></div>`;render();}
+function jdView(){return `<div class="card"><h3>Job description decoder</h3><p class="note" style="margin:0 0 10px">Paste a job description. It finds known skills by keyword, separates required from preferred wording, and compares them with your skills. This is keyword matching, not AI, and it only knows the skills in the reference vocabulary.</p><textarea id="jd" rows="9" aria-label="Job description" placeholder="Paste the job description text here">${esc(jdText)}</textarea><button class="pill" style="margin-top:10px" onclick="runJd()">Decode</button></div>${jdRes}`;}
+function planView(role){const ord=learnOrder(role).slice(0,3);
+ if(!ord.length)return `<div class="card"><div class="empty">No gaps left for this role, so there is nothing to schedule.</div></div>`;
+ const per=Math.round(hpw/ord.length*2)/2;
+ return `<div class="card"><h3>Weekly plan</h3><div style="max-width:220px"><label for="hpw" style="margin-top:0">Study hours per week</label><input id="hpw" type="number" min="1" max="60" value="${hpw}" onchange="hpw=Math.min(60,Math.max(1,+this.value||1));saveState();render()"></div>
+ <div class="rows" style="margin-top:14px">${ord.map((s,i)=>`<div><span>Focus ${i+1}</span><b style="font-weight:500">${s}</b><span>${per} h/week</span></div>`).join('')}</div>
+ <p class="note">Your hours are split evenly across the next ${ord.length} gap skills, in prerequisite order. It is a schedule, not a time estimate: how long a skill takes varies by person.</p></div>`;}
+
+/* ---- Skill Assessment, Personalized Roadmaps, Projects & Certifications ---- */
+const QUIZ_BANK={
+ Python:[
+  ['Which data structure preserves insertion order and provides O(1) average key lookup?','Dictionary (dict)',['List','Tuple','Dictionary (dict)','Set'],2],
+  ['What does `with open(...) as f:` guarantee in Python?','Closes the file automatically on block exit',['Runs async I/O','Locks the CPU thread','Caches file bytes in RAM','Closes the file automatically on block exit'],3],
+  ['Why prefer virtual environments (`venv`) per project?','Isolates package versions across projects',['Compiles Python to C','Bypasses pip security checks','Isolates package versions across projects','Increases recursion limits'],2]
+ ],
+ JavaScript:[
+  ['What does `Array.prototype.map()` return?','A new array of the same length',['The mutated original array','A single reduced value','A new array of the same length','A Promise'],2],
+  ['How do `async`/`await` errors get caught cleanly?','Inside a try / catch block',['Using CSS media queries','Inside a try / catch block','With Array.sort()','Only via window.alert'],1],
+  ['What is the purpose of `encodeURIComponent()`?','Safely escapes query parameter values in URLs',['Encrypts passwords with SHA-256','Safely escapes query parameter values in URLs','Minifies JavaScript','Parses JSON strings'],1]
+ ],
+ SQL:[
+  ['Which clause filters grouped aggregate results (e.g. `COUNT(*) > 3`)?','HAVING',['WHERE','HAVING','ORDER BY','LIMIT'],1],
+  ['What does a `LEFT JOIN` return?','All left rows plus matching right rows',['Only matching rows from both tables','All left rows plus matching right rows','Cartesian product always','Only NULL rows'],1],
+  ['Why add an index on a frequently queried `email` column?','Speeds up lookups without scanning every row',['Compresses images','Speeds up lookups without scanning every row','Enforces HTTPS','Prevents SQL syntax'],1]
+ ],
+ 'Data Structures':[
+  ['Which structure uses FIFO (First-In, First-Out) ordering?','Queue',['Stack','Queue','Binary Heap','Hash Table'],1],
+  ['What is the worst-case access time by index in an array?','O(1)',['O(1)','O(log n)','O(n)','O(n log n)'],0],
+  ['Which structure is ideal for BFS graph traversal?','Queue',['Stack','Queue','Trie','Bloom Filter'],1]
+ ],
+ Algorithms:[
+  ['Binary search requires the input array to be:','Sorted',['Unsorted','Sorted','Prime-length','Circular'],1],
+  ['What is the average time complexity of Merge Sort?','O(n log n)',['O(n)','O(n log n)','O(n^2)','O(1)'],1],
+  ['Dynamic programming avoids redundant work by:','Storing overlapping subproblem results',['Randomizing inputs','Storing overlapping subproblem results','Deleting base cases','Using bubble sort'],1]
+ ],
+ APIs:[
+  ['Which HTTP status code indicates a newly created resource?','201 Created',['200 OK','201 Created','401 Unauthorized','502 Bad Gateway'],1],
+  ['Which HTTP method is designed to be idempotent for full replacement?','PUT',['POST','PUT','CONNECT','TRACE'],1],
+  ['Where are JWT Bearer tokens normally sent in API requests?','Authorization header',['URL fragment only','Authorization header','HTML <title>','DNS TXT record'],1]
+ ],
+ Testing:[
+  ['Unit tests focus on verifying:','Isolated functions/components quickly',['Production DNS propagation','Isolated functions/components quickly','Manual mouse clicks only','Database backups'],1],
+  ['Why mock external HTTP calls in unit tests?','Keep tests fast, deterministic, and offline-safe',['Skip assertions','Keep tests fast, deterministic, and offline-safe','Expose secret API keys','Avoid writing test cases'],1],
+  ['What does a regression test protect against?','Reintroducing previously fixed bugs',['Increasing CSS font size','Reintroducing previously fixed bugs','Compressing SQLite files','Deleting git branches'],1]
+ ],
+ 'Machine Learning':[
+  ['Why split data into train, validation, and test sets?','Measure generalization and tune without test leakage',['Increase training loss','Measure generalization and tune without test leakage','Remove all features','Skip evaluation'],1],
+  ['Overfitting means a model:','Memorizes training noise and performs poorly on unseen data',['Under-utilizes parameters','Memorizes training noise and performs poorly on unseen data','Has zero variance','Runs too fast'],1],
+  ['Which metric is safer than raw accuracy on imbalanced fraud data?','F1-score / Precision-Recall',['Raw accuracy alone','F1-score / Precision-Recall','Training time','Number of epochs'],1]
+ ],
+ Statistics:[
+  ['Which measure is least distorted by extreme salary outliers?','Median',['Mean','Median','Range','Sum'],1],
+  ['What does standard deviation measure?','Spread of values around the mean',['Central mode','Spread of values around the mean','Total sample count','Correlation direction'],1],
+  ['Correlation between two variables implies:','Linear association, not necessarily causation',['Direct causation always','Linear association, not necessarily causation','Zero variance','Data leakage'],1]
+ ],
+ Git:[
+  ['What does `git status` show?','Modified, staged, and untracked files in your working tree',['Remote server CPU load','Modified, staged, and untracked files in your working tree','Deleted GitHub accounts','Docker image layers'],1],
+  ['Why use `.gitignore` for `.env` and `*.db`?','Prevent committing secrets and local databases',['Speed up CSS animations','Prevent committing secrets and local databases','Merge two repos','Encrypt commit messages'],1],
+  ['What does `git diff` display?','Line-by-line unstaged changes',['Only branch names','Line-by-line unstaged changes','Compiled binaries','OAuth tokens'],1]
+ ],
+ Linux:[
+  ['Which command changes file permissions on Linux/macOS?','chmod',['grep','chmod','curl','tar'],1],
+  ['What does `ps` or `top` inspect?','Running processes and resource usage',['DNS records','Running processes and resource usage','Git commit history','SQL schemas'],1],
+  ['Which operator pipes stdout of one command into stdin of the next?','|',['>','|','&&',';'],1]
+ ],
+ Networking:[
+  ['Which protocol translates domain names like `example.com` into IP addresses?','DNS',['ARP','DNS','SSH','ICMP'],1],
+  ['HTTPS secures HTTP traffic using:','TLS encryption',['Plaintext Base64','TLS encryption','UDP broadcast','ARP spoofing'],1],
+  ['Which port is standard for HTTPS?','443',['22','80','443','5432'],2]
+ ],
+ 'Cloud Services':[
+  ['What is the main advantage of managed cloud databases over local files?','Automated backups, scaling, and network availability',['Zero network latency','Automated backups, scaling, and network availability','No authentication needed','Local-only access'],1],
+  ['Why store secrets in cloud environment variables instead of code?','Keep credentials out of source control and easy to rotate',['Make URLs shorter','Keep credentials out of source control and easy to rotate','Bypass CORS','Compile HTML'],1],
+  ['Least-privilege IAM means granting:','Only the permissions a service actually requires',['Admin access to all users','Only the permissions a service actually requires','Public write access','No HTTPS'],1]
+ ],
+ Containers:[
+  ['What is a `Dockerfile`?','Reproducible recipe to build a container image',['A database migration file','Reproducible recipe to build a container image','A CSS stylesheet','An OAuth token'],1],
+  ['Why use multi-stage builds or slim base images?','Reduce image size and attack surface',['Increase container RAM usage','Reduce image size and attack surface','Disable networking','Skip requirements'],1],
+  ['What does `docker compose` orchestrate?','Multiple cooperating containers (e.g. API + Postgres)',['Only static CSS files','Multiple cooperating containers (e.g. API + Postgres)','Browser localStorage','DNS registrars'],1]
+ ],
+ 'HTML & CSS':[
+  ['Which HTML element improves accessibility for primary navigation?','<nav>',['<div>','<nav>','<span>','<b>'],1],
+  ['What does CSS Grid / Flexbox primarily control?','Responsive layout and alignment of elements',['SQLite transactions','Responsive layout and alignment of elements','JWT signing','Python imports'],1],
+  ['Why add `alt` text to `<img>` tags?','Screen-reader accessibility and broken-image fallback',['Faster server boot','Screen-reader accessibility and broken-image fallback','Encrypt image bytes','Set cookies'],1]
+ ],
+ 'System Design':[
+  ['Why place a cache (like Redis) in front of a read-heavy database?','Serve hot reads in memory and reduce DB load',['Replace TLS','Serve hot reads in memory and reduce DB load','Eliminate APIs','Increase disk writes'],1],
+  ['What does horizontal scaling mean?','Adding more server instances behind a load balancer',['Adding larger fonts','Adding more server instances behind a load balancer','Using one bigger CPU only','Removing indexes'],1],
+  ['Why use rate limiting on public auth endpoints?','Protect against brute-force and abuse spikes',['Slow down static CSS','Protect against brute-force and abuse spikes','Delete user rows','Disable CORS'],1]
+ ]
+};
+function questionsFor(skill){
+ if(QUIZ_BANK[skill])return QUIZ_BANK[skill].map(q=>({q:q[0],opts:q[2],ans:q[3]}));
+ const deps=(PRE[skill]||[]).join(', ')||'core foundational concepts';
+ return[
+  {q:`In ${skill}, why is understanding prerequisites (${deps}) recommended before advanced topics?`,opts:['It prevents conceptual gaps when solving real problems','It makes code skip error handling','It removes the need for testing','It disables version control'],ans:0},
+  {q:`Which practice best demonstrates verified competence in ${skill} to employers?`,opts:['Reading headlines without practice','Building a tested project artifact and passing evaluation','Copying code without understanding','Keeping credentials in public repos'],ans:1},
+  {q:`When applying ${skill} in production systems, what matters most?`,opts:['Ignoring edge cases and validation','Clear logic, input validation, and reproducible verification','Hardcoding local file paths','Skipping documentation'],ans:1}
+ ];
+}
+function startQuiz(skill){
+ if(!skill)return;
+ quiz={skill,qs:questionsFor(skill),picks:{},result:null};
+ render();
+}
+function pickAns(qi,oi){if(!quiz||quiz.result)return;quiz.picks[qi]=oi;render();}
+function submitQuiz(){
+ if(!quiz)return;
+ const tot=quiz.qs.length;
+ let score=0;
+ quiz.qs.forEach((q,i)=>{if(quiz.picks[i]===q.ans)score++;});
+ const passed=score>=2;
+ const level=score===tot?'Proficient':score>=2?'Developing':'Beginner';
+ if(passed){skills[quiz.skill]={level,verified:true};}
+ else if(!skills[quiz.skill]){skills[quiz.skill]={level:'Beginner',verified:false};}
+ assessments.unshift({skill:quiz.skill,score,total:tot,passed,level,at:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+ assessments=assessments.slice(0,25);
+ quiz.result={score,tot,passed,level};
+ bumpActivity();saveState();render();
+}
+function assessView(v){
+ const ro=target&&roleByName(target);
+ const suggested=ro?ro[3]:Object.keys(PRE).slice(0,8);
+ const allSkills=Object.keys(PRE).sort();
+ let body='';
+ if(quiz){
+  const answered=Object.keys(quiz.picks).length===quiz.qs.length;
+  body=`<div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <div><span class="tag sh">Verification Quiz</span><h3 style="margin:8px 0 0">${esc(quiz.skill)} Assessment (${quiz.qs.length} questions)</h3></div>
+    <button class="sec" style="border-radius:999px;padding:7px 14px;font-size:12px" onclick="quiz=null;render()">Back to skills</button>
+   </div>
+   ${quiz.qs.map((q,qi)=>`<div class="qcard"><h4>${qi+1}. ${esc(q.q)}</h4><div class="qopts">${q.opts.map((o,oi)=>`<button type="button" class="qopt" aria-pressed="${quiz.picks[qi]===oi}" onclick="pickAns(${qi},${oi})">${String.fromCharCode(65+oi)}. ${esc(o)}${quiz.result&&oi===q.ans?' ✓':''}</button>`).join('')}</div></div>`).join('')}
+   ${quiz.result
+    ?`<div class="act" style="margin-top:12px"><i></i><div><b>Score: ${quiz.result.score}/${quiz.result.tot}</b> — ${quiz.result.passed?`Verified at <b>${quiz.result.level}</b> (1.0× weight in readiness!)`:'Below pass threshold (2/3). Review fundamentals in My Roadmaps and retry.'}<div class="row" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="pill" onclick="go('Skill Gap Analyzer')">View updated readiness</button><button class="sec" style="border-radius:999px;padding:7px 14px;font-size:12px" onclick="startQuiz('${esc(quiz.skill)}')">Retake</button></div></div></div>`
+    :`<button class="pill" ${answered?'':'disabled style="opacity:.5;cursor:not-allowed"'} onclick="submitQuiz()">Submit & Verify Skill</button>${answered?'':'<p class="note">Answer all 3 questions to submit.</p>'}`}
+  </div>`;
+ }else{
+  body=`<div class="grid two">
+   <div class="card"><h3>${ro?`Recommended for ${esc(ro[1])}`:'Core skills to verify'}</h3><p class="note" style="margin:0 0 12px">Passing (≥ 2/3) marks the skill as <b>Verified</b>, doubling its readiness score from 0.5× to 1.0×.</p>
+    <div style="display:grid;gap:8px">${suggested.map(s=>{const k=skills[s];return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14"><div><b>${esc(s)}</b><small style="display:block;color:#b9a8dc">${status(s)}</small></div><button class="${k&&k.verified?'sec':'pill'}" style="border-radius:999px;padding:7px 14px;font-size:12px" onclick="startQuiz('${esc(s)}')">${k&&k.verified?'Retake':'Assess'}</button></div>`;}).join('')}</div>
+   </div>
+   <div class="card"><h3>Assess any skill</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="qsk" style="flex:1;min-width:180px" aria-label="Choose skill">${allSkills.map(s=>`<option>${s}</option>`).join('')}</select><button class="pill" onclick="startQuiz($('qsk').value)">Start quiz</button></div>
+    <h3 style="margin-top:20px">Assessment history</h3>
+    ${assessments.length?`<div class="rows">${assessments.slice(0,8).map(a=>`<div><span>${esc(a.skill)} (${a.at||''})</span><b>${a.score}/${a.total} · ${a.passed?'Verified '+esc(a.level):'Retry'}</b></div>`).join('')}</div>`:'<p class="note">No assessments completed yet.</p>'}
+   </div>
+  </div>`;
+ }
+ v.innerHTML=`<h1 class="pt">Skill Assessment</h1><p>Verify your actual skill level with short diagnostic checks so your readiness score reflects proven ability.</p>${body}`;
+}
+
+function buildRoadmapPhases(role){
+ const ord=learnOrder(role);
+ const unverified=role[3].filter(s=>!skills[s]||!skills[s].verified);
+ const projs=recommendedProjects(role).slice(0,2);
+ const prereqs=ord.filter(s=>!role[3].includes(s));
+ const coreGaps=ord.filter(s=>role[3].includes(s));
+ return[
+  {name:'Phase 1 · Foundations',desc:'Close prerequisite gaps before tackling advanced role skills.',tasks:(prereqs.length?prereqs:role[3].slice(0,2)).map(s=>({id:`p1:${role[1]}:${s}`,label:`Study ${s} fundamentals (${Math.max(2,Math.round(hpw/2))}h)`}))},
+  {name:'Phase 2 · Core Practice & Verification',desc:'Build fluency in required skills and verify them via Skill Assessment.',tasks:(coreGaps.length?coreGaps:unverified.length?unverified:role[3]).slice(0,4).map(s=>({id:`p2:${role[1]}:${s}`,label:`Practice & pass ${s} Skill Assessment`,action:`startQuiz('${s}');go('Skill Assessment')`}))},
+  {name:'Phase 3 · Applied Portfolio Projects',desc:'Turn gap skills into concrete portfolio proof.',tasks:projs.map((p,idx)=>({id:`p3:${role[1]}:${idx}`,label:`Build project: ${p.title} (${p.skills.join(', ')})`,action:`go('Projects & Portfolio')`}))},
+  {name:'Phase 4 · Placement & Job Readiness',desc:'Validate readiness against real role descriptions.',tasks:[{id:`p4:${role[1]}:jd`,label:`Test a real ${role[1]} job post in Job Decoder`,action:`go('Job Decoder')`},{id:`p4:${role[1]}:rev`,label:`Reach ≥ 70% verified readiness for ${role[1]}`,action:`go('Skill Gap Analyzer')`}]}
+ ];
+}
+function roadmapStats(role){
+ const ph=buildRoadmapPhases(role);
+ const all=ph.flatMap(p=>p.tasks);
+ const done=all.filter(t=>rmDone[t.id]).length;
+ return{phases:ph,done,total:all.length,pct:all.length?Math.round(100*done/all.length):0};
+}
+function toggleRmTask(id){rmDone[id]=!rmDone[id];if(rmDone[id])bumpActivity();saveState();render();}
+function roadmapView(v){
+ const ro=target&&roleByName(target);
+ if(!ro){
+  v.innerHTML=`<h1 class="pt">My Roadmaps</h1><p>Personalized, phased career roadmaps generated from your skill gaps and weekly hours.</p><div class="card"><div class="empty">Pick a target role in Career Explorer first to generate your personalized roadmap.<br><button onclick="go('Career Explorer')">Open Career Explorer</button></div></div>`;
+  return;
+ }
+ const st=roadmapStats(ro),rd=readiness(ro);
+ v.innerHTML=`<h1 class="pt">My Roadmaps</h1><p>Personalized 4-phase plan for <b>${esc(ro[1])}</b> at <b>${hpw} hrs/week</b> (current readiness: ${rd.score}%).</p>
+ <div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin-bottom:4px">Overall Progress: ${st.pct}% (${st.done}/${st.total} tasks)</h3><p class="note" style="margin:0">Check off tasks as you finish them; your Overview dashboard updates automatically.</p></div><div style="min-width:140px"><label for="rhpw" style="margin:0 0 4px">Hours / week</label><input id="rhpw" type="number" min="1" max="60" value="${hpw}" onchange="hpw=Math.min(60,Math.max(1,+this.value||1));saveState();render()"></div></div><div class="bar2" style="margin-top:12px"><i style="width:${st.pct}%"></i></div></div>
+ <div class="grid two">${st.phases.map(p=>{const pdone=p.tasks.filter(t=>rmDone[t.id]).length;return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3 style="margin:0">${esc(p.name)}</h3><span class="tag ${pdone===p.tasks.length?'badge-ok':''}">${pdone}/${p.tasks.length}</span></div><p class="note" style="margin:0 0 12px">${esc(p.desc)}</p>${p.tasks.map(t=>`<div class="task-item ${rmDone[t.id]?'done':''}" onclick="if(event.target.tagName!=='BUTTON'&&event.target.tagName!=='INPUT'){toggleRmTask('${esc(t.id)}')}"><input type="checkbox" ${rmDone[t.id]?'checked':''} onchange="toggleRmTask('${esc(t.id)}')" aria-label="${esc(t.label)}"><span style="flex:1">${esc(t.label)}</span>${t.action?`<button type="button" class="link" style="margin:0;white-space:nowrap" onclick="${t.action}">Open →</button>`:''}</div>`).join('')}</div>`;}).join('')}</div>`;
+}
+
+const PROJ_CATALOG={
+ 'Software Engineer':[
+  {title:'RESTful Task & Auth Microservice',skills:['APIs','Databases','Testing'],desc:'Build a JWT-authenticated API with SQLite/Postgres persistence and automated pytest tests.'},
+  {title:'Algorithm & Rate-Limiter CLI',skills:['Data Structures','Algorithms','System Design'],desc:'Implement an LRU cache and token-bucket rate limiter with benchmark tests.'}
+ ],
+ 'Machine Learning Engineer':[
+  {title:'End-to-End Churn Prediction Pipeline',skills:['Python','Data Preprocessing','Machine Learning','Model Evaluation'],desc:'Clean tabular data, train baseline vs gradient-boosted models, and log F1/ROC metrics.'},
+  {title:'Statistical A/B Experiment Analyzer',skills:['Statistics','Python'],desc:'Compute confidence intervals and p-values from product experiment datasets.'}
+ ],
+ 'Web Developer':[
+  {title:'Full-Stack Career Tracker App',skills:['HTML & CSS','JavaScript','APIs','Databases'],desc:'Responsive web dashboard consuming REST endpoints with persistent user records.'},
+  {title:'Automated E2E & Unit Test Suite',skills:['Testing','Git','JavaScript'],desc:'Add unit tests and CI workflow checks for core client and API flows.'}
+ ],
+ 'Data Analyst':[
+  {title:'SQL Cohort & Retention Dashboard',skills:['SQL','Data Cleaning','Data Visualisation'],desc:'Clean messy CSVs, write window-function SQL queries, and visualize retention cohorts.'},
+  {title:'KPI Anomaly Statistical Report',skills:['Statistics','Spreadsheets'],desc:'Detect seasonal vs outlier dips with reproducible spreadsheet/Python formulas.'}
+ ],
+ 'Cloud Engineer':[
+  {title:'Containerized Web Stack with Health Checks',skills:['Linux','Cloud Services','Scripting'],desc:'Deploy a multi-service app with environment-based secrets and health monitoring.'},
+  {title:'Zero-Trust Network & Firewall Lab',skills:['Networking','Security Basics','Git'],desc:'Configure least-privilege ingress rules and document architecture in Git.'}
+ ],
+ 'DevOps Engineer':[
+  {title:'CI/CD Pipeline with Docker & Automated Tests',skills:['Git','CI/CD','Containers'],desc:'Run lint + pytest automatically on push and build a slim Docker image.'},
+  {title:'Service Health & Log Monitor',skills:['Linux','Monitoring','Scripting'],desc:'Collect HTTP latency and error-rate alerts from running backend services.'}
+ ],
+ 'Security Analyst':[
+  {title:'SIEM Log Parser & Brute-Force Detector',skills:['Logging & SIEM','Threat Analysis','Linux'],desc:'Parse auth logs to detect anomalous login bursts and generate incident summaries.'},
+  {title:'TLS & Auth Hardening Audit Tool',skills:['Networking','Cryptography Basics','Incident Response'],desc:'Audit headers, password hashing, and token expiry rules on a web API.'}
+ ]
+};
+function recommendedProjects(role){
+ const catList=PROJ_CATALOG[role[1]]||[
+  {title:`${role[1]} Capstone Prototype`,skills:role[3].slice(0,3),desc:`Build a functional portfolio artifact proving ${role[3].slice(0,3).join(', ')}.`},
+  {title:`${role[1]} Automation Utility`,skills:role[3].slice(2,5),desc:`Solve a practical workflow bottleneck using ${role[3].slice(2,5).join(', ')}.`}
+ ];
+ const missing=new Set(learnOrder(role));
+ return [...catList].sort((a,b)=>b.skills.filter(s=>missing.has(s)).length-a.skills.filter(s=>missing.has(s)).length);
+}
+function addRecProject(title,skillsStr){
+ if(projects.some(p=>p.title===title))return;
+ projects.unshift({title,skills:skillsStr.split(',').filter(Boolean),status:'In Progress',url:''});
+ bumpActivity();saveState();render();
+}
+function addCustomProject(){
+ const t=$('ptitle').value.trim(),s=$('pskill').value,u=$('purl').value.trim();
+ if(!t)return;
+ projects.unshift({title:t,skills:[s],status:'Completed',url:u});
+ bumpActivity();saveState();render();
+}
+function cycleProjStatus(i){
+ const order=['Planned','In Progress','Completed'];
+ const cur=order.indexOf(projects[i].status);
+ projects[i].status=order[(cur+1)%order.length];
+ if(projects[i].status==='Completed')bumpActivity();
+ saveState();render();
+}
+function rmProj(i){projects.splice(i,1);saveState();render();}
+function projectsView(v){
+ const ro=target&&roleByName(target);
+ const recs=ro?recommendedProjects(ro):ROLES.slice(0,3).flatMap(r=>recommendedProjects(r).slice(0,1));
+ v.innerHTML=`<h1 class="pt">Projects & Portfolio</h1><p>Practical project recommendations matched to your target role and skill gaps.</p>
+ <div class="grid two">
+  <div class="card"><h3>${ro?`Recommended for ${esc(ro[1])}`:'Starter gap projects'}</h3>
+   ${recs.map(p=>{const added=projects.some(x=>x.title===p.title);return `<div class="qcard"><h4>${esc(p.title)}</h4><p class="note" style="margin:0 0 8px">${esc(p.desc)}</p><div class="tags">${p.skills.map(s=>`<span class="tag ${skScore(s)<0.4?'sh':''}">${esc(s)}</span>`).join('')}</div><button class="${added?'sec':'pill'}" style="margin-top:8px;border-radius:999px;padding:7px 14px;font-size:12px" ${added?'disabled':''} onclick="addRecProject('${esc(p.title)}','${esc(p.skills.join(','))}')">${added?'Added to portfolio':'Start project'}</button></div>`;}).join('')}
+  </div>
+  <div class="card"><h3>Your portfolio projects (${projects.length})</h3>
+   <div style="display:grid;gap:8px;margin-bottom:14px">
+    <input id="ptitle" placeholder="Project title (e.g. Skill Gap API)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pskill" style="flex:1">${Object.keys(PRE).sort().map(s=>`<option>${s}</option>`).join('')}</select><input id="purl" style="flex:1" placeholder="GitHub / Demo URL (optional)"></div>
+    <button class="pill" onclick="addCustomProject()">Add completed project</button>
+   </div>
+   ${projects.length?projects.map((p,i)=>{const safeUrl=/^https?:\/\//i.test(p.url||'')?p.url:'';return `<div class="qcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.title)}</b><span class="tag ${p.status==='Completed'?'badge-ok':'badge-warn'}">${esc(p.status)}</span></div><div class="tags">${(p.skills||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>${safeUrl?`<p class="note" style="margin:4px 0"><a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:#c49bff">${esc(safeUrl)}</a></p>`:p.url?`<p class="note" style="margin:4px 0">${esc(p.url)}</p>`:''}<div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="sec" style="border-radius:999px;padding:6px 12px;font-size:12px" onclick="cycleProjStatus(${i})">Toggle status</button><button class="link" style="margin:0" onclick="rmProj(${i})">Remove</button></div></div>`;}).join(''):'<div class="empty">No portfolio projects added yet. Start a recommended project on the left!</div>'}
+  </div>
+ </div>`;
+}
+
+const CERT_RECS={
+ 'Cloud Engineer':['AWS Certified Cloud Practitioner','Google Cloud Digital Leader'],
+ 'Security Analyst':['CompTIA Security+','ISC2 Certified in Cybersecurity (CC)'],
+ 'DevOps Engineer':['CKAD (Certified Kubernetes Application Developer)','AWS Developer Associate'],
+ 'Network Engineer':['Cisco CCNA','CompTIA Network+'],
+ 'Data Analyst':['Google Data Analytics Certificate','Microsoft PL-300 Power BI'],
+ 'Machine Learning Engineer':['TensorFlow Developer Certificate','AWS Machine Learning Specialty']
+};
+function addCert(){
+ const name=$('cname').value.trim(),iss=$('ciss').value.trim()||'Self-added';
+ if(!name)return;
+ certs.unshift({name,issuer:iss,date:new Date().toISOString().slice(0,10)});
+ bumpActivity();saveState();render();
+}
+function rmCert(i){certs.splice(i,1);saveState();render();}
+function certsView(v){
+ const ro=target&&roleByName(target);
+ const recs=(ro&&CERT_RECS[ro[1]])||['Verify skills through projects and Skill Assessments first — add certifications only when they add clear value for your role.'];
+ v.innerHTML=`<h1 class="pt">Certifications</h1><p>Optional credentials, tracked alongside verified skills and projects.</p>
+ <div class="grid two">
+  <div class="card"><h3>${ro?`Optional credentials for ${esc(ro[1])}`:'Guidance'}</h3>${recs.map(c=>`<div class="act"><i></i><div>${esc(c)}</div></div>`).join('')}</div>
+  <div class="card"><h3>Your earned certifications (${certs.length})</h3>
+   <div style="display:grid;gap:8px;margin-bottom:14px"><input id="cname" placeholder="Certification name"><input id="ciss" placeholder="Issuer (e.g. AWS, Coursera, Google)"><button class="pill" onclick="addCert()">Add certification</button></div>
+   ${certs.length?`<div class="rows">${certs.map((c,i)=>`<div><span><b>${esc(c.name)}</b> · ${esc(c.issuer)}</span><button class="link" style="margin:0" onclick="rmCert(${i})">Remove</button></div>`).join('')}</div>`:'<div class="empty">No certifications recorded yet.</div>'}
+  </div>
+ </div>`;
+}
+let pitems=[],pidx=0;
+$('kbd').textContent=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘K':'Ctrl K';
+function palItems(q){q=q.trim();if(!q)return Object.keys(ico).map(s=>['Section',s]);const r=searchSug(q);r.push(['Search','Search roles for “'+q+'”']);return r;}
+function palRender(){pitems=palItems($('pin').value);if(pidx>=pitems.length)pidx=0;
+ $('plist').innerHTML=pitems.map((s,i)=>`<button class="${i===pidx?'on':''}" onclick="palGo(${i})"><span>${esc(s[1])}</span><small>${s[0]==='Search'?'Enter':s[0]}</small></button>`).join('');}
+function palGo(i){const s=pitems[i];if(!s)return;const q=$('pin').value.trim();closePal();
+ if(s[0]==='Section')go(s[1]);else if(s[0]==='Search')toRoles(q);else toRoles(s[1]);}
+function openPal(){if($('app').classList.contains('hide'))return;$('pal').classList.remove('hide');$('pin').value='';pidx=0;palRender();$('pin').focus();}
+function closePal(){$('pal').classList.add('hide');}
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('pal').classList.contains('hide')?openPal():closePal();return;}
+ if($('pal').classList.contains('hide'))return;
+ if(e.key==='Escape')closePal();
+ else if(e.key==='ArrowDown'){e.preventDefault();pidx=(pidx+1)%pitems.length;palRender();}
+ else if(e.key==='ArrowUp'){e.preventDefault();pidx=(pidx-1+pitems.length)%pitems.length;palRender();}
+ else if(e.key==='Enter'){e.preventDefault();palGo(pidx);}});
+$('pin').addEventListener('input',()=>{pidx=0;palRender();});
+function toggleChat(){$('chat').classList.toggle('closed');if(!$('chat').classList.contains('closed')){chatSeen=true;stopPop();}}
+let popT=null,popHide=null,chatSeen=false,popI=0;
+const POPS=[n=>`Hi ${n}! Ask me anything about your career plan`,()=>'Need help reading your skill gaps?',()=>'Not sure which target role to pick? Ask me.'];
+function schedPop(){clearTimeout(popT);if(chatSeen)return;popT=setTimeout(showPop,30000+Math.random()*30000);}
+function showPop(){if(!chatSeen&&user&&$('chat').classList.contains('closed')){const b=$('pop');b.textContent=POPS[popI++%POPS.length](user.split(' ')[0]);b.classList.add('show');clearTimeout(popHide);popHide=setTimeout(hidePop,8000);}schedPop();}
+function hidePop(){$('pop').classList.remove('show');}
+function stopPop(){clearTimeout(popT);clearTimeout(popHide);hidePop();}
+let chatHist=[],aiBusy=false;
+const aiBase=()=>window.ELEVATEX_API||'http://localhost:8000';
+const TOOL_LABELS={get_user_career_profile:'Read profile',analyze_skill_gaps:'Analyzed skill gaps',build_weekly_roadmap:'Built roadmap',set_target_role:'Updated target role',upsert_user_skill:'Updated skill',navigate_to_section:'Opened section'};
+function fmtMd(t){
+ let s=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+ const lines=s.split('\n');let out='',inUl=false;
+ for(const l of lines){
+  const m=l.match(/^\s*[-*]\s+(.*)$/);
+  if(m){if(!inUl){out+='<ul>';inUl=true;}out+='<li>'+m[1]+'</li>';}
+  else{if(inUl){out+='</ul>';inUl=false;}out+=(out&&!out.endsWith('</ul>')?'<br>':'')+l;}
+ }
+ if(inUl)out+='</ul>';
+ return out;
+}
+function addMsg(t,c,tools){
+ const d=document.createElement('div');d.className='m '+c;
+ if(c==='b'){
+  let html='';
+  if(tools&&tools.length){html+='<div class="tools">'+tools.map(x=>`<span class="tbadge">⚙ ${esc(TOOL_LABELS[x]||x)}</span>`).join('')+'</div>';}
+  html+=fmtMd(t);d.innerHTML=html;
+ }else{d.textContent=t;}
+ $('msgs').append(d);$('msgs').scrollTop=1e9;return d;
+}
+async function initAI(){
+ const st=$('aiStatus');
+ try{
+  const r=await fetch(aiBase()+'/api/ai/status');
+  const d=await r.json();
+  st.textContent=d.configured?`● ${d.provider} (${d.model}) · Agent ready`:'● Career Agent ready (add LLM_API_KEY in .env for LLM)';
+  st.style.color=d.configured?'#9df5dc':'#e2d4ff';
+ }catch(e){st.textContent='● Local Career Agent ready';st.style.color='#e2d4ff';return;}
+ if(token){
+  try{
+   const hr=await fetch(aiBase()+'/api/ai/history',{headers:{Authorization:'Bearer '+token}});
+   if(hr.ok){const rows=await hr.json();if(rows.length){$('msgs').innerHTML='';chatHist=[];rows.forEach(m=>{addMsg(m.content,m.role==='user'?'u':'b',m.tools_used);chatHist.push({role:m.role,content:m.content});});}}
+  }catch(e){}
+ }
+}
+function localAgentReply(q){
+ const ql=q.toLowerCase(),ro=target&&roleByName(target),tools=[],actions=[];
+ const matchedRole=ROLES.find(r=>ql.includes(r[1].toLowerCase()));
+ if(matchedRole&&(ql.includes('set')||ql.includes('switch')||ql.includes('choose')||ql.includes('target'))){
+  tools.push('set_target_role');actions.push({type:'set_target_role',role:matchedRole[1]});
+  const rd=readiness(matchedRole),lo=learnOrder(matchedRole);
+  return {reply:`Updated your target role to **${matchedRole[1]}**.\n- Current readiness: **${rd.score}%**\n- First skills to focus on: ${lo.slice(0,3).map(s=>'`'+s+'`').join(', ')||'None — you meet all thresholds!'}`,tools,actions};
+ }
+ if(ql.includes('gap')||ql.includes('readiness')||ql.includes('missing')){
+  tools.push('get_user_career_profile','analyze_skill_gaps');
+  if(!ro)return {reply:'You have not picked a target role yet. Open **Career Explorer** (or tell me e.g. `"Set my target role to Software Engineer"`) and I will calculate your exact skill gaps.',tools,actions};
+  const rd=readiness(ro),lo=learnOrder(ro),miss=rd.rows.filter(x=>x.sc<0.4).map(x=>x.s);
+  return {reply:`**${ro[1]}** Readiness: **${rd.score}%**\n- Missing/weak required skills: ${miss.length?miss.map(s=>'`'+s+'`').join(', '):'None!'}\n- Recommended order (prerequisites first): ${lo.slice(0,5).map((s,i)=>`${i+1}. \`${s}\``).join(', ')||'All caught up'}`,tools,actions};
+ }
+ if(ql.includes('roadmap')||ql.includes('plan')||ql.includes('week')){
+  tools.push('get_user_career_profile','build_weekly_roadmap');
+  if(!ro)return {reply:'Select a target role first (or ask me `"Set target role to Data Analyst"`), and I will generate your week-by-week roadmap around your **'+hpw+' hrs/week** schedule.',tools,actions};
+  const lo=learnOrder(ro),perWk=Math.max(1,Math.floor(hpw/4)),wks=[];
+  for(let i=0,w=1;i<lo.length&&w<=6;i+=perWk,w++)wks.push(`- **Week ${w}** (${hpw}h): ${lo.slice(i,i+perWk).map(s=>'`'+s+'`').join(', ')}`);
+  return {reply:wks.length?`**${ro[1]} Weekly Roadmap** (${hpw} hrs/week):\n${wks.join('\n')}`:`You already meet the threshold for all required skills in **${ro[1]}**!`,tools,actions};
+ }
+ if(ql.includes('next')||ql.includes('learn')||ql.includes('recommend')){
+  tools.push('get_user_career_profile');
+  if(!ro)return {reply:'Pick a target role in **Career Explorer** or say `"Set target role to Machine Learning Engineer"`, and I will tell you the exact next skill to study.',tools,actions};
+  const next=learnOrder(ro)[0];
+  return {reply:next?`Your highest-priority next skill for **${ro[1]}** is \`${next}\` (ordered before skills that depend on it).`:`You have met the 0.4 threshold on all skills for **${ro[1]}**! Try decoding a real job description in **Job Decoder**.`,tools,actions};
+ }
+ tools.push('get_user_career_profile');
+ return {reply:`Hi ${user||'there'}! Your current target role is **${target||'Not set'}** with **${Object.keys(skills).length}** recorded skill(s).\n- Ask **"Explain my skill gaps"**\n- Ask **"Build my roadmap"**\n- Or say **"Set target role to Cloud Engineer"**`,tools,actions};
+}
+function applyAgentActions(actions){
+ if(!actions||!actions.length)return;
+ let changed=false;
+ for(const a of actions){
+  if(a.type==='set_target_role'&&a.role){target=a.role;gsel=null;changed=true;}
+  else if(a.type==='upsert_skill'&&a.skill&&a.level){skills[a.skill]={level:a.level,verified:false};bumpActivity();changed=true;}
+  else if(a.type==='navigate'&&a.section){page=a.section;nav();changed=true;}
+ }
+ if(changed){saveState();render();}
+}
+async function clearChat(){
+ chatHist=[];
+ $('msgs').innerHTML='<div class="m b">Conversation cleared. Ask me about your skill gaps, roadmap, or target role!</div>';
+ if(token){try{await fetch(aiBase()+'/api/ai/history',{method:'DELETE',headers:{Authorization:'Bearer '+token}});}catch(e){}}
+}
+async function send(t){
+ const i=$('cin'),x=(t||i.value).trim();if(!x||aiBusy)return;
+ addMsg(x,'u');i.value='';aiBusy=true;$('csend').disabled=true;
+ const typing=addMsg('Thinking & checking your ElevateX profile…','b typing');
+ const hdr={'Content-Type':'application/json'};if(token)hdr.Authorization='Bearer '+token;
+ try{
+  const r=await fetch(aiBase()+'/api/ai/chat',{
+   method:'POST',headers:hdr,
+   body:JSON.stringify({message:x,history:chatHist.slice(-10),profile_context:{name:user,targetRole:target,skills,hoursPerWeek:hpw,currentPage:page}})
+  });
+  const d=await r.json().catch(()=>({}));
+  typing.remove();
+  if(!r.ok){
+   addMsg(d.detail?`AI error: ${d.detail}`:'AI request failed. Check your backend logs and LLM_API_KEY in .env.','b');
+   return;
+  }
+  if(d.configured===false){
+   const loc=localAgentReply(x);
+   addMsg(loc.reply,'b',loc.tools);
+   chatHist.push({role:'user',content:x},{role:'assistant',content:loc.reply});
+   applyAgentActions(loc.actions);
+   return;
+  }
+  addMsg(d.reply,'b',d.tools_used||[]);
+  chatHist.push({role:'user',content:x},{role:'assistant',content:d.reply});
+  applyAgentActions(d.actions);
+ }catch(e){
+  typing.remove();
+  const loc=localAgentReply(x);
+  addMsg(loc.reply,'b',loc.tools);
+  chatHist.push({role:'user',content:x},{role:'assistant',content:loc.reply});
+  applyAgentActions(loc.actions);
+ }finally{aiBusy=false;$('csend').disabled=false;}
+}
+document.querySelectorAll('.sg button').forEach(b=>b.onclick=()=>send(b.textContent));
+$('cin').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+function togglePw(id,btn){
+ const inp=$(id),show=inp.type==='password';
+ inp.type=show?'text':'password';
+ btn.setAttribute('aria-pressed',show);
+ btn.setAttribute('aria-label',show?'Hide password':'Show password');
+ btn.innerHTML=show
+  ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0112 19c-7 0-11-7-11-7a21.77 21.77 0 015.06-5.94M9.9 4.24A10.94 10.94 0 0112 5c7 0 11 7 11 7a21.8 21.8 0 01-2.16 3.19M1 1l22 22"/><path d="M14.12 14.12a3 3 0 01-4.24-4.24"/></svg>'
+  :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+['email','pw','name'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth();}));
+
+/* ---- optional backend auth: set ELEVATEX_API in config.js ---- */
+async function remoteAuth(e,p,n){
+ if(mode==='signup'&&p!==$('pw2').value)return msg('Passwords do not match.');
+ try{
+  const r=await fetch(window.ELEVATEX_API+'/api/auth/'+(mode==='signup'?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mode==='signup'?{name:n,email:e,password:p}:{email:e,password:p})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)return msg(typeof d.detail==='string'?d.detail:'Check your details and try again.');
+  if(mode==='signup'){tab('login');$('email').value=e;$('pw').value='';$('pw2').value='';msg('Account created. Log in to continue.',true);return;}
+  token=d.access_token;enter(d.name,e);
+ }catch(x){msg('Cannot reach the server at '+window.ELEVATEX_API+'. Is the backend running?');}
+}
+checkGoogleHash();
+restoreSession();
+(function initLandingAnimations(){
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const b=document.querySelector('.hero h1 b');
+ if(b&&!rm){
+  const txt=b.textContent;
+  b.setAttribute('aria-label',txt);
+  b.innerHTML=[...txt].map((ch,i)=>ch===' '?' ':`<span class="cwave" aria-hidden="true" style="animation-delay:${(-5.0+i*0.06).toFixed(2)}s">${esc(ch)}</span>`).join('');
+ }
+ if(!rm){
+  document.querySelectorAll('.ft-card').forEach(c=>{
+   c.addEventListener('mousemove',e=>{
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    c.style.setProperty('--my',(e.clientY-r.top)+'px');
+   });
+  });
+ }
+ if('IntersectionObserver' in window&&!rm){
+  document.documentElement.classList.add('js-anim');
+  const els=document.querySelectorAll('.lsec h2,.lsec>p,.ft-card,.st>div,.ph>div');
+  els.forEach(el=>el.classList.add('reveal'));
+  const io=new IntersectionObserver(entries=>{
+   entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+  },{threshold:0.12});
+  els.forEach(el=>io.observe(el));
+ }
+})();
