@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import secrets
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -21,6 +22,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, create_engine, delete, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ai_agent import get_llm_config, run_agent
 
 _BASE_DIR = Path(__file__).resolve().parent
