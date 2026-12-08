@@ -1,260 +1,86 @@
+# ElevateX
 
-<div align="center">
+AI-powered skill gap analysis, verification, and personalized career roadmap platform built for the **PromptWars × ABC Nexus Hackathon (Campus Vertical)**.
 
-# 🚀 ElevateX-AI-Powered-Skill-Gap-&-Career-Roadmap-Platform
+ElevateX helps students compare their current technical skills against real role requirements, verify skills through interactive assessments, follow prerequisite-ordered 4-phase roadmaps, build gap-matched portfolio projects, and interact with an AI career mentor.
 
-<p>
-  <b>Discover Your Potential. Bridge Your Skill Gaps. Elevate Your Career.</b>
-</p>
+## Live Demo
+- **Public URL:** `https://<your-deployed-url>` *(update after deploying with `render.yaml` or your host)*
 
-An intelligent career development platform that analyzes skill gaps, discovers career opportunities, generates personalized learning roadmaps, and tracks industry-ready skills through AI-powered assessments, portfolio analysis, and adaptive mentoring.
+## Key Features
+- **Authentication & Persistent Profiles:** Email/password registration & login (PBKDF2 + JWT), Google OAuth 2.0 sign-in, and database-backed career state (`GET/PUT /api/profile/state`).
+- **Career Explorer & Recommendations:** Browse 10 tech roles across 10 categories, view live skill-based match %, sort by Best Match, and compare up to 3 roles side by side.
+- **Skill Assessment (Verification):** Interactive 3-question skill assessments across the skill vocabulary. Passing (`≥ 2/3`) marks a skill as **Verified**, upgrading its readiness weight from `0.5×` (self-reported) to `1.0×` (verified).
+- **Skill Gap Analyzer & Prerequisite Graph:** Computes role readiness score, orders missing skills topologically (*Learn first*), and renders an interactive SVG dependency graph.
+- **My Roadmaps:** Generates a personalized 4-phase roadmap (*Foundations → Core Practice & Verification → Applied Portfolio Projects → Placement & Job Readiness*) around your target role and weekly study hours, with checkable tasks synced to the Overview dashboard.
+- **Projects & Portfolio + Certifications:** Gap-matched project recommendations tied to missing skills, custom portfolio tracking, and optional certification tracking.
+- **Job Description Decoder & Weekly Planner:** Extracts required vs. preferred skills from pasted job descriptions and allocates weekly study hours across top gaps.
+- **AI Career Agent:** Multi-provider LLM agent (`gemini`, `openai`, `anthropic`) in `backend/ai_agent.py` with 6 function-calling tools (`get_user_career_profile`, `analyze_skill_gaps`, `build_weekly_roadmap`, `set_target_role`, `upsert_user_skill`, `navigate_to_section`) and persistent chat history (`GET/DELETE /api/ai/history`), with a local rule-based fallback if no API key is configured.
 
-</div>
+## Tech Stack
+- **Frontend:** HTML5, CSS3, Vanilla JavaScript (`frontend/`)
+- **Backend:** FastAPI, SQLAlchemy, PyJWT, HTTPX (`backend/`)
+- **Database:** SQLite (`elevatex.db` locally) or PostgreSQL (`docker-compose.yml` / `DATABASE_URL`)
+- **AI:** Google Gemini / OpenAI / Anthropic tool-calling API (`backend/ai_agent.py`)
 
----
-
-## 🌟 Overview
-
-**ElevateX** is an AI-powered career intelligence and skill development platform designed to help students, graduates, and professionals identify their strengths, understand industry requirements, and build a clear path toward their dream careers.
-
-Unlike traditional career guidance platforms, ElevateX combines artificial intelligence, skill assessments, portfolio evaluation, and adaptive learning recommendations to deliver a personalized career development experience.
-
-Whether you're preparing for your first job, switching career paths, or upgrading your technical expertise, ElevateX helps you understand where you stand and what you need to achieve your goals.
-
-## ✨ Key Features
-
-### 🧠 AI-Powered Career Intelligence
-- Intelligent career recommendations based on individual profiles.
-- AI-driven analysis of skills, interests, and professional goals.
-- Personalized career path suggestions.
-- Industry trend and role requirement analysis.
-
-### 📊 Smart Skill Gap Analysis
-- Compare existing skills against industry job requirements.
-- Identify missing technical and soft skills.
-- Skill proficiency evaluation and scoring.
-- Visual skill gap reports and progress analytics.
-
-### 🗺️ Personalized Learning Roadmaps
-- AI-generated learning paths based on career objectives.
-- Structured beginner-to-advanced learning progression.
-- Recommended courses, certifications, and resources.
-- Milestone-based learning and progress tracking.
-
-### 🎯 Intelligent Skill Assessments
-- AI-generated technical and aptitude assessments.
-- Domain-specific quizzes and coding challenges.
-- Automated evaluation and performance analysis.
-- Adaptive assessments based on proficiency levels.
-
-### 💼 Portfolio & Resume Analyzer
-- AI-powered resume evaluation.
-- GitHub and portfolio analysis.
-- Project quality and technical skill assessment.
-- Resume-to-job description matching.
-- Actionable recommendations for improvement.
-
-### 🤖 AI Career Mentor
-- Interactive AI-powered career assistant.
-- Personalized learning and career guidance.
-- Interview preparation and technical guidance.
-- Context-aware recommendations based on skill progress.
-
-### 📈 Career Progress Dashboard
-- Track skill development over time.
-- Monitor learning roadmap completion.
-- Visualize skill proficiency improvements.
-- Track career readiness and achievement milestones.
-
-### 🔍 Career & Opportunity Discovery
-- Explore relevant job roles and career opportunities.
-- Discover in-demand industry skills.
-- Analyze job descriptions and required competencies.
-- Identify opportunities aligned with individual skill profiles.
-
----
-
-## 🛠️ Technology Stack
-
-> Update this section according to the actual technologies used in your implementation.
-
-| Category | Technologies |
-|---|---|
-| Frontend | React.js / Next.js |
-| Styling | Tailwind CSS |
-| Backend | Python / FastAPI / Node.js |
-| AI & ML | Python, Scikit-learn, NLP |
-| LLM Integration | OpenAI API / Gemini API |
-| Database | PostgreSQL / MongoDB |
-| Authentication | JWT / OAuth |
-| Data Visualization | Recharts |
-| APIs | REST APIs |
-| Version Control | Git & GitHub |
-
----
-
-## ⚙️ How ElevateX Works
-
-1. **Create Your Profile** – Enter your educational background, existing skills, interests, and career goals.
-2. **Analyze Your Skills** – AI evaluates your current capabilities and identifies skill gaps.
-3. **Explore Career Paths** – Discover suitable career roles based on your profile and industry requirements.
-4. **Generate Your Roadmap** – Receive a personalized learning roadmap with structured milestones.
-5. **Test Your Knowledge** – Complete intelligent assessments to evaluate your proficiency.
-6. **Track Your Growth** – Monitor skill development and improve your career readiness.
-7. **Get AI Mentorship** – Receive continuous guidance and recommendations throughout your journey.
-
----
-
-## 🏗️ Project Structure
+## Environment Setup
+Copy `.env.example` to `.env` (never commit `.env` to Git):
 
 ```bash
-ElevateX/
-│
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       ├── pages/
-│       ├── layouts/
-│       ├── hooks/
-│       ├── services/
-│       ├── assets/
-│       └── utils/
-│
-├── backend/
-│   ├── app/
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   ├── services/
-│   │   └── middleware/
-│   │
-│   ├── ai_engine/
-│   │   ├── skill_analyzer/
-│   │   ├── career_recommender/
-│   │   ├── roadmap_generator/
-│   │   └── assessment_engine/
-│   │
-│   ├── config/
-│   └── main.py
-│
-├── database/
-├── docs/
-├── tests/
-├── .env.example
-├── .gitignore
-└── README.md
+cp .env.example .env
 ```
 
----
+Key variables in `.env`:
+- `JWT_SECRET` — long random signing secret
+- `CORS_ORIGINS` — e.g. `http://127.0.0.1:5500,http://localhost:5500`
+- `FRONTEND_URL` — e.g. `http://127.0.0.1:5500`
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` — Google OAuth 2.0 credentials
+- `LLM_PROVIDER` (`gemini` | `openai` | `anthropic`) and `LLM_API_KEY` — enables the live AI Career Agent
 
-## 🚀 Getting Started
+## Run Locally
 
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Node.js (v18+)
-- Python (3.10+)
-- Git
-- Database (PostgreSQL / MongoDB)
-- Required AI API key
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/your-username/ElevateX.git
-```
-
-### 2. Navigate to the Project
-
-```bash
-cd ElevateX
-```
-
-### 3. Install Frontend Dependencies
-
-```bash
-cd frontend
-npm install
-```
-
-### 4. Install Backend Dependencies
-
-```bash
-cd ../backend
-pip install -r requirements.txt
-```
-
-### 5. Configure Environment Variables
-
-Create a `.env` file in the backend directory.
-
-```env
-DATABASE_URL=your_database_url
-OPENAI_API_KEY=your_api_key
-JWT_SECRET=your_jwt_secret
-```
-
-### 6. Run the Application
-
-Start the backend:
-
+### Option 1: Single server (API + Frontend on port `8000`)
 ```bash
 cd backend
-uvicorn app.main:app --reload
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
 ```
+Open `http://localhost:8000` (API docs at `http://localhost:8000/docs`).
 
-Start the frontend in a separate terminal:
+### Option 2: Separate Frontend (`http://127.0.0.1:5500`) + Backend (`http://localhost:8000`)
+1. Start the backend on port `8000` as shown above.
+2. Serve `frontend/` on `127.0.0.1:5500` (VS Code Live Server or Python):
+   ```bash
+   cd frontend
+   python3 -m http.server 5500 --bind 127.0.0.1
+   ```
+   `frontend/config.js` automatically targets `http://localhost:8000` when opened on `127.0.0.1:5500`, and uses same-origin (`window.location.origin`) when served from port `8000` or deployed.
 
+## Deploy Publicly (Render)
+1. Push this repository to a **public single-branch GitHub repo** (< 10 MB, no `.env` or `*.db` files).
+2. Create a new Web Service / Blueprint on **Render** using [`render.yaml`](render.yaml).
+3. In Render **Environment Variables**, set:
+   - `LLM_API_KEY` (your Gemini API key)
+   - `FRONTEND_URL=https://<your-app>.onrender.com`
+   - `CORS_ORIGINS=https://<your-app>.onrender.com`
+   - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`
+   - `GOOGLE_REDIRECT_URI=https://<your-app>.onrender.com/api/auth/google/callback`
+4. In **Google Cloud Console → Credentials**, add:
+   - **Authorized JavaScript origins:** `https://<your-app>.onrender.com` (and `http://127.0.0.1:5500` for local)
+   - **Authorized redirect URIs:** `https://<your-app>.onrender.com/api/auth/google/callback` (and `http://localhost:8000/api/auth/google/callback` for local)
+
+## Docker (PostgreSQL + API)
 ```bash
-cd frontend
-npm run dev
+cp .env.example .env
+docker compose up --build
 ```
 
-Open your browser and navigate to:
-
-```bash
-http://localhost:3000
-```
-
----
-
-## 🔮 Future Enhancements
-
-- 🌐 Real-time job market intelligence and salary insights.
-- 🧬 Advanced AI-based career prediction engine.
-- 🏆 Gamified learning with XP, badges, and achievement levels.
-- 👥 Peer learning communities and collaborative challenges.
-- 🎤 AI-powered mock interviews with real-time feedback.
-- 📜 Certification verification and achievement tracking.
-- 🔗 LinkedIn, GitHub, and professional profile integrations.
-- 📱 Mobile application with synchronized learning progress.
-- 🧑‍💻 Personalized coding practice and technical interview preparation.
-- 📊 Predictive career readiness scoring.
-
----
-
-## 🎯 Project Vision
-
-Our vision is to transform traditional career guidance into an intelligent, data-driven, and personalized experience.
-
-**ElevateX aims to bridge the gap between academic knowledge and industry expectations by empowering individuals with the right skills, learning resources, and career direction.**
-
-> Your career is not just about where you are today. It's about how intelligently you prepare for tomorrow.
-
----
-
-## 📄 License
-
-This project is intended for educational, research, and development purposes. Add an appropriate open-source license before distributing the project.
-
----
-
-<div align="center">
-  
-**Developed with ❤️ By Yash Jadhav**
-
-⭐ If you find this project interesting, consider giving it a star!
-
-</div>
+## API Endpoints
+- `GET /api/health` — service health check
+- `POST /api/auth/register` — create account (`name`, `email`, `password`)
+- `POST /api/auth/login` — returns JWT Bearer token
+- `GET /api/auth/google/login` & `GET /api/auth/google/callback` — Google OAuth 2.0 flow
+- `GET /api/me` — current authenticated user
+- `GET /api/profile/state` & `PUT /api/profile/state` — load/save target role, skills, assessments, roadmap tasks, projects, certifications, and weekly activity
+- `GET /api/ai/status`, `POST /api/ai/chat`, `GET/DELETE /api/ai/history` — AI Career Agent
