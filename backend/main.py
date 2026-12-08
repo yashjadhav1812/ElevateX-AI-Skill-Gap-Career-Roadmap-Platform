@@ -27,14 +27,35 @@ _BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(_BASE_DIR.parent / ".env")
 load_dotenv(_BASE_DIR / ".env")
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./elevatex.db")
-JWT_SECRET = os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)  # set JWT_SECRET so tokens survive restarts
-JWT_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "12"))
-ORIGINS = [o.strip() for o in os.getenv(
-    "CORS_ORIGINS", "http://localhost:5000,http://127.0.0.1:5000").split(",") if o.strip()]
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {})
-SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL is missing. Configure PostgreSQL in Vercel Environment Variables."
+    )
+
+# Normalize legacy PostgreSQL URLs
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://", "postgresql://", 1
+    )
+
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={"check_same_thread": False}
+    )
+else:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=300
+    )
+
+SessionLocal = sessionmaker(
+    bind=engine,
+    expire_on_commit=False
+)
 
 
 class Base(DeclarativeBase):
