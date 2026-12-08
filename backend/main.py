@@ -27,7 +27,28 @@ _BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(_BASE_DIR.parent / ".env")
 load_dotenv(_BASE_DIR / ".env")
 
+# Runtime configuration. Values are supplied through Vercel Environment Variables.
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET is missing. Configure a secure JWT_SECRET in Vercel.")
+
+try:
+    JWT_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", os.getenv("JWT_HOURS", "12")))
+except ValueError as exc:
+    raise RuntimeError("JWT_EXPIRE_HOURS must be a positive integer.") from exc
+if JWT_HOURS <= 0:
+    raise RuntimeError("JWT_EXPIRE_HOURS must be a positive integer.")
+
+# Explicitly allow the deployed frontend origin(s). Separate origins are comma-separated.
+CORS_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+_frontend_origin = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if _frontend_origin and _frontend_origin not in CORS_ORIGINS:
+    CORS_ORIGINS.append(_frontend_origin)
 
 if not DATABASE_URL:
     raise RuntimeError(
@@ -100,8 +121,8 @@ Base.metadata.create_all(engine)
 app = FastAPI(title="ElevateX API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ORIGINS,
-    allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|null)$",
+    allow_origins=CORS_ORIGINS,
+    allow_origin_regex=r"^https?://(localhost|127\\.0\\.0\\.1)(:\\d+)?$",
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
