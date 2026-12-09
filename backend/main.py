@@ -104,6 +104,14 @@ class ChatMessage(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=lambda: dt.datetime.utcnow())
 
 
+class UserProfile(Base):
+    __tablename__ = "user_profiles"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    avatar_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=lambda: dt.datetime.utcnow())
+
+
 class UserCareerState(Base):
     __tablename__ = "user_career_states"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -310,9 +318,40 @@ async def google_callback(
     )
 
 
+class ProfileUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    avatar_data: str | None = Field(default=None, max_length=2_100_000)
+
+
 @app.get("/api/me")
-def me(user: User = Depends(current_user)):
-    return {"id": user.id, "name": user.name, "email": user.email}
+def me(user: User = Depends(current_user), s: Session = Depends(db)):
+    profile = s.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    return {"id": user.id, "name": user.name, "email": user.email, "avatar_data": profile.avatar_data if profile else None}
+
+
+@app.put("/api/me")
+def update_me(body: ProfileUpdate, user: User = Depends(current_user), s: Session = Depends(db)):
+    name = body.name.strip()
+    email = str(body.email).lower().strip()
+    if not name:
+        raise HTTPException(422, "Name cannot be empty.")
+    existing = s.scalar(select(User).where(User.email == email, User.id != user.id))
+    if existing:
+        raise HTTPException(409, "That email address is already linked to another account.")
+    if body.avatar_data and not body.avatar_data.startswith(("data:image/png;base64,", "data:image/jpeg;base64,", "data:image/webp;base64,")):
+        raise HTTPException(422, "Profile photo must be a PNG, JPG or WebP image.")
+    profile = s.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    if not profile:
+        profile = UserProfile(user_id=user.id)
+        s.add(profile)
+    user.name = name
+    user.email = email
+    if body.avatar_data is not None:
+        profile.avatar_data = body.avatar_data or None
+    profile.updated_at = dt.datetime.utcnow()
+    s.commit()
+    return {"id": user.id, "name": user.name, "email": user.email, "avatar_data": profile.avatar_data}
 
 
 class CareerStateIn(BaseModel):
