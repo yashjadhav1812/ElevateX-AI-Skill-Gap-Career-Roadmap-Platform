@@ -283,3 +283,5 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 .cert-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px;border:1px solid #a66bfa2e;border-radius:12px;background:#ffffff08;margin:8px 0}.cert-row small,.cert-row a{display:block;font-size:11px;color:#b9a8dc;margin-top:4px}.cert-row a{color:#c49bff}
 @media(max-width:760px){.profile-layout{grid-template-columns:1fr}.profile-links{grid-template-columns:1fr}.profile-main{align-items:flex-end}.planner-grid,.planner-tips{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#app #view{animation:none}#app .card,#app .logout-btn,#app .side-logout,.profile-link{transition:none}}
+
+.graph-stats>div{padding:10px 12px;border:1px solid #a66bfa35;border-radius:12px;background:#ffffff08}.graph-stats b,.graph-stats span{display:block}.graph-stats b{font-size:19px;color:#fff}.graph-stats span{font-size:10px;color:#b9a8dc}.graph-search{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.graph-search input{max-width:320px}.graph-search .note{margin:0}
