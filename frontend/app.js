@@ -571,12 +571,7 @@ function addRecProject(title,skillsStr){
  projects.unshift({title,skills:skillsStr.split(',').filter(Boolean),status:'In Progress',url:''});
  bumpActivity();saveState();render();
 }
-function addCustomProject(){
- const t=$('ptitle').value.trim(),s=$('pskill').value,u=$('purl').value.trim();
- if(!t)return;
- projects.unshift({title:t,skills:[s],status:'Completed',url:u});
- bumpActivity();saveState();render();
-}
+function addCustomProject(){const t=$('ptitle').value.trim(),skill=$('pskill').value,url=$('purl').value.trim(),desc=$('pdesc').value.trim(),statusVal=$('pstatus').value;if(!t){$('ptitle').focus();return;}if(url&&!/^https?:\/\//i.test(url)){alert('Use a full http:// or https:// project URL.');return;}projects.unshift({title:t,skills:[skill],status:statusVal,url,description:desc,created_at:new Date().toISOString()});bumpActivity();saveState();render();}
 function cycleProjStatus(i){
  const order=['Planned','In Progress','Completed'];
  const cur=order.indexOf(projects[i].status);
@@ -595,11 +590,11 @@ function projectsView(v){
   </div>
   <div class="card"><h3>Your portfolio projects (${projects.length})</h3>
    <div style="display:grid;gap:8px;margin-bottom:14px">
-    <input id="ptitle" placeholder="Project title (e.g. Skill Gap API)">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pskill" style="flex:1">${Object.keys(PRE).sort().map(s=>`<option>${s}</option>`).join('')}</select><input id="purl" style="flex:1" placeholder="GitHub / Demo URL (optional)"></div>
-    <button class="pill" onclick="addCustomProject()">Add completed project</button>
+    <input id="ptitle" placeholder="Project title"><textarea id="pdesc" rows="2" placeholder="What did you build? (optional)"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pskill" style="flex:1">${Object.keys(PRE).sort().map(s=>`<option>${s}</option>`).join('')}</select><input id="purl" style="flex:1" type="url" placeholder="GitHub / live demo URL (optional)"><select id="pstatus" style="flex:1"><option>Planned</option><option selected>In Progress</option><option>Completed</option></select></div>
+    <button class="pill" onclick="addCustomProject()">Save project</button>
    </div>
-   ${projects.length?projects.map((p,i)=>{const safeUrl=/^https?:\/\//i.test(p.url||'')?p.url:'';return `<div class="qcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.title)}</b><span class="tag ${p.status==='Completed'?'badge-ok':'badge-warn'}">${esc(p.status)}</span></div><div class="tags">${(p.skills||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>${safeUrl?`<p class="note" style="margin:4px 0"><a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:#c49bff">${esc(safeUrl)}</a></p>`:p.url?`<p class="note" style="margin:4px 0">${esc(p.url)}</p>`:''}<div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="sec" style="border-radius:999px;padding:6px 12px;font-size:12px" onclick="cycleProjStatus(${i})">Toggle status</button><button class="link" style="margin:0" onclick="rmProj(${i})">Remove</button></div></div>`;}).join(''):'<div class="empty">No portfolio projects added yet. Start a recommended project on the left!</div>'}
+   ${projects.length?projects.map((p,i)=>{const safeUrl=/^https?:\/\//i.test(p.url||'')?p.url:'';return `<div class="qcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(p.title)}</b><span class="tag ${p.status==='Completed'?'badge-ok':'badge-warn'}">${esc(p.status)}</span></div><p class="note">${esc(p.description||'')}</p><div class="tags">${(p.skills||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>${safeUrl?`<p class="note" style="margin:4px 0"><a href="${esc(safeUrl)}" target="_blank" rel="noopener" style="color:#c49bff">${esc(safeUrl)}</a></p>`:p.url?`<p class="note" style="margin:4px 0">${esc(p.url)}</p>`:''}<div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="sec" style="border-radius:999px;padding:6px 12px;font-size:12px" onclick="cycleProjStatus(${i})">Toggle status</button><button class="link" style="margin:0" onclick="rmProj(${i})">Remove</button></div></div>`;}).join(''):'<div class="empty">No portfolio projects added yet. Start a recommended project on the left!</div>'}
   </div>
  </div>`;
 }
@@ -612,12 +607,7 @@ const CERT_RECS={
  'Data Analyst':['Google Data Analytics Certificate','Microsoft PL-300 Power BI'],
  'Machine Learning Engineer':['TensorFlow Developer Certificate','AWS Machine Learning Specialty']
 };
-function addCert(){
- const name=$('cname').value.trim(),iss=$('ciss').value.trim()||'Self-added';
- if(!name)return;
- certs.unshift({name,issuer:iss,date:new Date().toISOString().slice(0,10)});
- bumpActivity();saveState();render();
-}
+function addCert(){const name=$('cname').value.trim(),issuer=$('ciss').value.trim()||'Self-added',url=$('curl').value.trim(),id=$('cid').value.trim(),date=$('cdate').value||new Date().toISOString().slice(0,10);if(!name){$('cname').focus();return;}if(url&&!/^https?:\/\//i.test(url)){alert('Enter a valid credential verification URL.');return;}certs.unshift({name,issuer,date,url,credential_id:id});bumpActivity();saveState();render();}
 function rmCert(i){certs.splice(i,1);saveState();render();}
 function certsView(v){
  const ro=target&&roleByName(target);
@@ -626,8 +616,8 @@ function certsView(v){
  <div class="grid two">
   <div class="card"><h3>${ro?`Optional credentials for ${esc(ro[1])}`:'Guidance'}</h3>${recs.map(c=>`<div class="act"><i></i><div>${esc(c)}</div></div>`).join('')}</div>
   <div class="card"><h3>Your earned certifications (${certs.length})</h3>
-   <div style="display:grid;gap:8px;margin-bottom:14px"><input id="cname" placeholder="Certification name"><input id="ciss" placeholder="Issuer (e.g. AWS, Coursera, Google)"><button class="pill" onclick="addCert()">Add certification</button></div>
-   ${certs.length?`<div class="rows">${certs.map((c,i)=>`<div><span><b>${esc(c.name)}</b> · ${esc(c.issuer)}</span><button class="link" style="margin:0" onclick="rmCert(${i})">Remove</button></div>`).join('')}</div>`:'<div class="empty">No certifications recorded yet.</div>'}
+   <div style="display:grid;gap:8px;margin-bottom:14px"><input id="cname" placeholder="Certification name"><input id="ciss" placeholder="Issuer (AWS, Coursera, Google)"><div class="row"><input id="cid" placeholder="Credential ID (optional)"><input id="cdate" type="date" aria-label="Issue date"></div><input id="curl" type="url" placeholder="Credential verification URL (optional)"><button class="pill" onclick="addCert()">Add certificate</button></div>
+   ${certs.length?`<div class="rows">${certs.map((c,i)=>`<div><span><b>${esc(c.name)}</b> · ${esc(c.issuer)}<small>${esc(c.date||'Date not set')}${c.credential_id?' · ID: '+esc(c.credential_id):''}</small>${c.url&&/^https?:\/\//i.test(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify credential ↗</a>`:''}</span><button class="link" style="margin:0" onclick="rmCert(${i})">Remove</button></div>`).join('')}</div>`:'<div class="empty">No certifications recorded yet.</div>'}
   </div>
  </div>`;
 }
