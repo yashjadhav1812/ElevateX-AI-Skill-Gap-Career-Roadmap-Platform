@@ -6,7 +6,7 @@
 <title>ElevateX</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=33">
+<link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
   <header class="bar">
     <div class="logo"><img class="logo-img" src="logo.png" alt="ElevateX"><span><span class="brand-el">Elevate</span><span class="brand-x">X</span></span></div>
     <nav aria-label="Sections"><button onclick="jump('features')">Features</button><button onclick="jump('how')">How it works</button><button onclick="jump('roadmaps')">Roadmaps</button><button onclick="jump('about')">About</button></nav>
-    <button class="nav-login" type="button" onclick="focusAuth('login')">Login <span aria-hidden="true">↗</span></button>
+    <button class="nav-login" type="button" onclick="focusAuth('login')">Login</button>
   </header>
 
   <section id="loginPage" class="hide" aria-label="ElevateX login">
@@ -61,8 +61,16 @@
         <button class="pill" onclick="focusAuth('signup')" style="padding:16px 38px;font-size:16px">Get started</button>
       </div>
     </div>
-
-
+    <div class="hero-visual" aria-label="Illustration of a personalized career readiness dashboard">
+      <div class="visual-glow"></div>
+      <div class="visual-window">
+        <div class="visual-head"><div class="visual-dots"><i></i><i></i><i></i></div><span>YOUR CAREER SNAPSHOT</span><span class="live-tag"><i></i> LIVE PREVIEW</span></div>
+        <div class="visual-role"><div><small>TARGET ROLE</small><h3>Full-Stack Developer</h3><p>Personalized skill analysis</p></div><div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div></div>
+        <div class="readiness-card"><div class="readiness-copy"><div><small>SKILL READINESS</small><strong>82<span>%</span></strong><p>You're building momentum</p></div><div class="readiness-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle class="ring-value" cx="50" cy="50" r="40"/></svg><b>82%</b></div></div><div class="readiness-bar"><i></i></div><div class="readiness-foot"><span>Current skills</span><span>Target role requirements</span></div></div>
+        <div class="visual-bottom"><div class="skill-card"><div class="mini-title"><span>SKILL BREAKDOWN</span><b>01 — 04</b></div><div class="skill-row"><span>Frontend</span><i><em style="width:88%"></em></i><b>88</b></div><div class="skill-row"><span>Backend</span><i><em style="width:72%"></em></i><b>72</b></div><div class="skill-row"><span>Database</span><i><em style="width:64%"></em></i><b>64</b></div></div><div class="roadmap-card"><div class="mini-title"><span>YOUR NEXT STEPS</span><b>ROADMAP</b></div><div class="road-step done"><i>✓</i><span><b>Web foundations</b><small>Completed</small></span></div><div class="road-step active"><i>02</i><span><b>Build an API</b><small>In progress</small></span></div><div class="road-step"><i>03</i><span><b>Deploy a project</b><small>Up next</small></span></div></div></div>
+      </div>
+      <div class="float-note"><span class="float-check">✦</span><span><b>One step at a time</b><small>Your roadmap, made actionable</small></span></div>
+    </div>
   </div>
   <section class="lsec" id="features">
     <h2>Features</h2><p>One place to see where you stand against a target role and what to do next.</p>
@@ -94,7 +102,18 @@
       <div class="rm-step"><div class="rm-num">05</div><div class="rm-head"><b>Adapt</b><span class="rm-pill">Auto-Replan</span></div><p>Failed an assessment? The plan adds revision. Mastered a skill? It moves you ahead.</p></div>
     </div>
   </section>
-  <section class="lsec about-sec" id="about"><h2>Built for your next move</h2><p>ElevateX helps students turn career ambition into measurable progress. Understand the skills behind a role, verify what you know, and follow a roadmap that adapts as you grow.</p><div class="about-points"><div><strong>Clarity</strong><span>Know what a target career actually asks for.</span></div><div><strong>Direction</strong><span>Focus on the skills that matter next.</span></div><div><strong>Momentum</strong><span>Track progress through practice and projects.</span></div></div></section>
+  <section class="lsec about-sec" id="about">
+    <span class="about-kicker">ABOUT ELEVATEX</span>
+    <h2>Turn career goals into a plan you can actually follow.</h2>
+    <p class="about-lead">Choosing a career is one thing. Knowing what to learn, what you already know, and how to close the distance is another. ElevateX brings those pieces together in one focused workspace for students and aspiring professionals.</p>
+    <div class="about-grid">
+      <article class="about-feature"><span class="about-number">01</span><h3>Understand the role</h3><p>Explore technology career paths and the skills commonly expected for each role, so your goal is grounded in a clear direction.</p></article>
+      <article class="about-feature"><span class="about-number">02</span><h3>Measure your skills</h3><p>Build a picture of your current strengths with your profile, assessments, projects, and evidence of what you can do.</p></article>
+      <article class="about-feature"><span class="about-number">03</span><h3>Find what to improve</h3><p>Compare your current skills with your target role to identify the areas that deserve your attention first.</p></article>
+      <article class="about-feature"><span class="about-number">04</span><h3>Keep moving forward</h3><p>Use a phased roadmap, practical projects, progress tracking, and an AI career assistant to keep your learning organized.</p></article>
+    </div>
+    <div class="about-audience"><div><small>MADE FOR</small><strong>Students · Graduates · Career switchers · Lifelong learners</strong></div><p>ElevateX is a guide for your learning journey—not a promise of a job or a substitute for hands-on experience. Your progress comes from the skills you build and the work you put into practice.</p></div>
+  </section>
   <footer class="copy">© 2026 ElevateX — Crafted with ❤️ by Yash Jadhav from Pune, India · All rights reserved.</footer>
 </section>
 
@@ -136,7 +155,7 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bot" viewBox="0 0 64 64"><path d="M32 14V9" stroke="#8F82F5" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="7" r="3" fill="#4FD1C5"/><rect x="8" y="23" width="6" height="13" rx="3" fill="#8F82F5"/><rect x="50" y="23" width="6" height="13" rx="3" fill="#8F82F5"/><rect x="13" y="14" width="38" height="30" rx="12" fill="#7C6BEA"/><rect x="18" y="19" width="28" height="20" rx="9" fill="#F1EEFF"/><circle cx="26" cy="27" r="3.4" fill="#7FE8D0"/><circle cx="38" cy="27" r="3.4" fill="#7FE8D0"/><path d="M27 33c3 2.4 7 2.4 10 0" fill="none" stroke="#7C6BEA" stroke-width="2" stroke-linecap="round"/><rect x="22" y="47" width="20" height="7" rx="3.5" fill="#6B5FD6"/></symbol></svg>
 </div>
 
-<script src="config.js?v=33"></script>
-<script src="app.js?v=33"></script>
+<script src="config.js?v=34"></script>
+<script src="app.js?v=34"></script>
 </body>
 </html>
