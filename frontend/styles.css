@@ -319,3 +319,31 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 /* Landing hero now uses the full canvas without the embedded auth card */
 #land:not(.login-mode) .hero{grid-template-columns:1fr;align-items:center}
 #land:not(.login-mode) .hero-copy{max-width:900px;padding-top:64px}
+
+
+/* ---------- refined login inspiration and landing navigation ---------- */
+.bar{gap:24px}
+.bar nav{margin-left:auto;justify-content:flex-end;align-items:center}
+.bar .nav-login{flex:none}
+.login-inspiration{justify-content:flex-start;padding-top:clamp(58px,7vw,88px)}
+.inspire-orb{width:76px;height:76px;border-radius:24px;margin-bottom:42px;transform:none;background:linear-gradient(145deg,#4c1d95aa,#7c3aed55);border:1px solid #c4b5fd66;box-shadow:0 14px 38px #7c3aed45,inset 0 1px 0 #ffffff55;backdrop-filter:blur(10px)}
+.inspire-orb svg{width:48px;height:48px}
+.inspire-orb span{display:none}
+.login-inspiration h1{margin-top:20px}
+.inspire-quote{margin-top:0}
+.inspire-foot{margin-top:48px}
+.about-sec{padding-bottom:56px}
+.about-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.about-points>div{display:flex;flex-direction:column;gap:7px;padding:18px;border:1px solid #a66bfa38;border-radius:16px;background:linear-gradient(145deg,#ffffff0d,#7929e812)}
+.about-points strong{font-size:15px;color:#fff}
+.about-points span{font-size:12px;line-height:1.6;color:#c3b4e4}
+@media(max-width:760px){
+ .bar{flex-wrap:wrap;gap:12px 18px}
+ .bar nav{order:3;width:100%;margin-left:0;justify-content:flex-end;gap:clamp(12px,4vw,24px);flex-wrap:wrap}
+ .bar .nav-login{margin-left:auto}
+ .login-inspiration{justify-content:flex-start;padding-top:30px;min-height:300px}
+ .inspire-orb{margin-bottom:22px}
+ .inspire-foot{margin-top:24px}
+ .about-points{grid-template-columns:1fr}
+}
+@media(max-width:420px){.bar nav{justify-content:space-between;gap:8px}.bar nav button{font-size:12px}}
