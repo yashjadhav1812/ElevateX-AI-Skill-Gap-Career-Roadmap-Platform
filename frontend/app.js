@@ -34,7 +34,10 @@ function tab(m){mode=m;const s=m==='signup';
  $('aHint').textContent=s?'Start with your free ElevateX profile.':'Log in to open your dashboard.';
  $('go').textContent=s?'Create account':'Login';$('pw').autocomplete=s?'new-password':'current-password';$('err').textContent='';}
 function jump(id){const el=$(id);el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});document.querySelectorAll('.bar nav button').forEach(b=>b.classList.toggle('on',b.getAttribute('onclick').includes("'"+id+"'")));}
-function focusAuth(m){tab(m);$('authCard').scrollIntoView({behavior:'smooth',block:'center'});$('email').focus();}
+function showLogin(){ $('land').classList.add('login-mode'); $('loginPage').classList.remove('hide'); $('loginPage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}); }
+function closeLogin(){ $('land').classList.remove('login-mode'); $('loginPage').classList.add('hide'); history.replaceState(null,'',location.pathname+location.search); }
+function focusAuth(m){tab(m);if(location.hash!=='#login')history.pushState(null,'','#login');showLogin();setTimeout(()=>$('email').focus(),120);}
+window.addEventListener('popstate',()=>{if(location.hash==='#login'){showLogin();}else if($('loginPage')){$('land').classList.remove('login-mode');$('loginPage').classList.add('hide');}});
 async function submitAuth(){msg('');
  const e=$('email').value.trim(),p=$('pw').value,n=$('name').value.trim();
  if(mode==='signup'&&!n)return $('err').textContent='Enter your full name.';
@@ -90,7 +93,7 @@ function restoreSession(){
  }catch(e){}
 }
 function avatarMarkup(){return profileAvatar?`<img class="profile-avatar-img" src="${profileAvatar}" alt="Profile photo">`:`<span>${esc((user||'U').trim().charAt(0).toUpperCase())}</span>`;}
-function enter(name,em,startPage){user=name;mail=em||'';profileAvatar='';try{profileAvatar=localStorage.getItem('ex_avatar:'+(mail||'').toLowerCase())||'';}catch(e){}if(startPage&&ico[startPage])page=startPage;loadState();saveSession();chatSeen=false;schedPop();$('land').classList.add('hide');$('app').classList.remove('hide');$('assist').classList.remove('hide');
+function enter(name,em,startPage){user=name;mail=em||'';profileAvatar='';try{profileAvatar=localStorage.getItem('ex_avatar:'+(mail||'').toLowerCase())||'';}catch(e){}if(startPage&&ico[startPage])page=startPage;loadState();saveSession();chatSeen=false;schedPop();$('land').classList.add('hide');$('land').classList.remove('login-mode');$('loginPage').classList.add('hide');$('app').classList.remove('hide');$('assist').classList.remove('hide');
  $('uname').textContent=name;$('avatar').innerHTML=avatarMarkup();nav();render();initAI();pullRemoteState();pullProfile();}
 function logout(){stopPop();user=null;token=null;profileAvatar='';page='Overview';try{localStorage.removeItem('ex_session');}catch(e){}$('app').classList.add('hide');$('assist').classList.add('hide');$('land').classList.remove('hide');$('pw').value='';}
 function nav(){$('navs').innerHTML=Object.keys(ico).map(n=>`<button class="nav" ${n===page?'aria-current="page"':''} onclick="go('${n}')">${svg(n)}${n}</button>`).join('');updateNotifDot();}
