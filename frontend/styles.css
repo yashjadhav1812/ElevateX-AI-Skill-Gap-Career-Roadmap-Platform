@@ -315,3 +315,7 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 .login-trust{margin-top:18px;text-align:center;color:#8a8295;font-size:10px;line-height:1.6}
 @media(max-width:760px){#loginPage{padding:18px 14px 30px;min-height:calc(100vh - 88px)}.login-shell{grid-template-columns:1fr;min-height:0;border-radius:24px}.login-inspiration{padding:26px 26px 30px;min-height:280px}.inspire-orb{width:46px;height:46px;border-radius:15px;margin-bottom:24px}.login-inspiration h1{font-size:34px;margin:12px 0}.inspire-quote{font-size:13px;line-height:1.6}.inspire-foot{margin-top:22px}.login-form-side{padding:22px 18px 26px}.back-explore{margin-bottom:12px}#loginPage .auth{padding:22px;width:100%}}
 @media(max-width:500px){.bar{gap:12px}.bar .logo{font-size:23px}.bar .logo-img{width:42px;height:42px}.nav-login{padding:9px 16px;font-size:12px}.login-inspiration{min-height:250px}}
+
+/* Landing hero now uses the full canvas without the embedded auth card */
+#land:not(.login-mode) .hero{grid-template-columns:1fr;align-items:center}
+#land:not(.login-mode) .hero-copy{max-width:900px;padding-top:64px}
