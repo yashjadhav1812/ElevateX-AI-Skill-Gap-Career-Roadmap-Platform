@@ -85,6 +85,7 @@ function forgot(){$('err').textContent='Password reset email needs the backend e
 function saveSession(){try{if(user)localStorage.setItem('ex_session',JSON.stringify({user,mail,token,page}));}catch(e){}}
 function restoreSession(){
  if(user)return;
+ if(location.hash==='#login')showLogin();
  try{
   const raw=localStorage.getItem('ex_session');
   if(!raw)return;
