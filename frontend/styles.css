@@ -71,7 +71,7 @@ button{cursor:pointer}
 .hline{display:inline-block;animation:lineReveal .7s cubic-bezier(.22,1,.36,1) both}
 .hline.d1{animation-delay:.12s}.hline.d2{animation-delay:.24s}
 .hero h1 b{display:inline-block;font-weight:600;color:#a855f7}
-.cwave{display:inline-block;color:#a855f7;animation:textColorFlow 5s linear infinite}
+.cwave{display:inline-block!important;color:#a855f7!important;background-color:transparent!important;background-image:none!important;-webkit-text-fill-color:#a855f7!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;animation:none!important;transition:none!important}
 .hero p.sub{margin:28px 0 38px;font-size:clamp(17px,1.4vw,20.5px);color:#c6b8e6;max-width:56ch;line-height:1.75;animation:fadeUp .65s .3s cubic-bezier(.22,1,.36,1) both}
 .cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;animation:fadeUp .65s .38s cubic-bezier(.22,1,.36,1) both}
 /* auth card */
@@ -394,12 +394,5 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 @media(prefers-reduced-motion:reduce){.visual-window{transform:none}}
 
 
-/* Static purple hero highlight — no color animation */
-.hero h1 b.cwave{
-  display:inline-block;
-  color:#a855f7!important;
-  background:none!important;
-  -webkit-background-clip:border-box;
-  background-clip:border-box;
-  animation:none!important;
-}
+/* Enforce a solid purple hero highlight; no gradient or animation */
+.hero h1 b.cwave{color:#a855f7!important;-webkit-text-fill-color:#a855f7!important;background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;animation:none!important;transition:none!important}
