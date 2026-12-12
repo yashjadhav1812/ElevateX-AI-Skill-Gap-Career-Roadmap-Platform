@@ -328,7 +328,7 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 .login-inspiration{justify-content:flex-start;padding-top:clamp(58px,7vw,88px)}
 .inspire-orb{width:76px;height:76px;border-radius:24px;margin-bottom:42px;transform:none;background:linear-gradient(145deg,#4c1d95aa,#7c3aed55);border:1px solid #c4b5fd66;box-shadow:0 14px 38px #7c3aed45,inset 0 1px 0 #ffffff55;backdrop-filter:blur(10px)}
 .inspire-orb svg{width:48px;height:48px}
-.inspire-orb.inspire-logo img{display:block;width:52px;height:52px;max-width:100%;max-height:100%;object-fit:contain;border:0;box-shadow:none;transform:none}
+.inspire-orb.inspire-logo svg{display:block;width:58px;height:58px;max-width:100%;max-height:100%;overflow:visible;transform:none}
 .inspire-orb span{display:none}
 .login-inspiration h1{margin-top:20px}
 .inspire-quote{margin-top:0}
