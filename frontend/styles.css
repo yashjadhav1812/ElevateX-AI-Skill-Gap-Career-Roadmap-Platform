@@ -426,7 +426,13 @@ html body button.side-logout{
   background-image:none !important;
   color:#ffffff !important;
   border:1px solid #b91c1c !important;
-  border-radius:10px !important;
+  border-radius:8px !important;
+  padding:5px 9px !important;
+  min-height:29px !important;
+  width:auto !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  gap:5px !important;
   box-shadow:none !important;
   opacity:1 !important;
   mix-blend-mode:normal !important;
@@ -436,12 +442,12 @@ html body #app button.logout-btn::before,
 html body button.side-logout::before{
   content:"" !important;
   position:absolute !important;
-  inset:-9px !important;
+  inset:-6px !important;
   z-index:-1 !important;
   display:block !important;
   background:#ffffff !important;
   border:1px solid #e5e7eb !important;
-  border-radius:15px !important;
+  border-radius:12px !important;
   box-shadow:0 4px 14px rgba(0,0,0,.14) !important;
   pointer-events:none !important;
 }
@@ -449,6 +455,8 @@ html body #app button.logout-btn svg,
 html body button.side-logout svg{
   color:#ffffff !important;
   stroke:#ffffff !important;
+  width:13px !important;
+  height:13px !important;
 }
 html body #app button.logout-btn:hover,
 html body button.side-logout:hover{
