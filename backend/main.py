@@ -94,6 +94,16 @@ class User(Base):
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=lambda: dt.datetime.utcnow())
 
 
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    expires_at: Mapped[dt.datetime] = mapped_column(DateTime)
+    used_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=lambda: dt.datetime.utcnow())
+
+
 class ChatMessage(Base):
     __tablename__ = "chat_messages"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -166,6 +176,15 @@ class LoginIn(BaseModel):
     password: str = Field(max_length=128)
 
 
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=32, max_length=200)
+    password: str = Field(min_length=8, max_length=128)
+
+
 def current_user(cred: HTTPAuthorizationCredentials | None = Depends(bearer), s: Session = Depends(db)) -> User:
     if not cred:
         raise HTTPException(401, "Login required.")
@@ -204,6 +223,100 @@ def login(body: LoginIn, s: Session = Depends(db)):
     exp = dt.datetime.utcnow() + dt.timedelta(hours=JWT_HOURS)
     token = jwt.encode({"sub": str(user.id), "exp": exp}, JWT_SECRET, algorithm="HS256")
     return {"access_token": token, "token_type": "bearer", "name": user.name}
+
+
+def _reset_email_config() -> tuple[str, str]:
+    api_key = os.getenv("RESEND_API_KEY", "").strip()
+    sender = os.getenv("EMAIL_FROM", "").strip()
+    if not api_key or not sender:
+        raise HTTPException(
+            503,
+            "Password reset email is not configured. Set RESEND_API_KEY and EMAIL_FROM in the backend environment.",
+        )
+    return api_key, sender
+
+
+@app.post("/api/auth/password/forgot")
+async def request_password_reset(body: PasswordResetRequestIn, s: Session = Depends(db)):
+    api_key, sender = _reset_email_config()
+    email = str(body.email).lower().strip()
+    account = s.scalar(select(User).where(User.email == email))
+    # Always return the same public response for unknown accounts.
+    if not account:
+        return {"message": "If an account exists for that email, a reset link has been sent."}
+
+    raw_token = secrets.token_urlsafe(48)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    now = dt.datetime.utcnow()
+    s.add(PasswordResetToken(
+        user_id=account.id,
+        token_hash=token_hash,
+        expires_at=now + dt.timedelta(minutes=30),
+    ))
+    s.commit()
+
+    frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+    if not frontend_url:
+        frontend_url = os.getenv("PUBLIC_APP_URL", "").strip().rstrip("/")
+    if not frontend_url:
+        frontend_url = "https://elevatex-1812.vercel.app"
+    reset_url = f"{frontend_url}/#reset={raw_token}"
+    safe_name = account.name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    html = f"""<!doctype html><html><body style="margin:0;background:#100b1d;color:#f7f3ff;font-family:Arial,sans-serif;padding:32px">
+      <div style="max-width:560px;margin:auto;background:#1b1230;border:1px solid #49316d;border-radius:18px;padding:32px">
+      <h1 style="color:#c084fc;margin-top:0">Reset your ElevateX password</h1>
+      <p>Hello {safe_name},</p><p>We received a request to reset your ElevateX password. This link expires in 30 minutes and can only be used once.</p>
+      <p style="margin:28px 0"><a href="{reset_url}" style="display:inline-block;background:#7628e8;color:white;text-decoration:none;padding:14px 24px;border-radius:10px;font-weight:bold">Reset password</a></p>
+      <p>If you did not request this, you can ignore this email. Your password will not change.</p>
+      <p style="color:#aaa;font-size:12px">If the button does not work, copy this link:<br>{reset_url}</p></div></body></html>"""
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json={
+                    "from": sender,
+                    "to": [email],
+                    "subject": "Reset your ElevateX password",
+                    "html": html,
+                    "text": f"Hello {account.name}, reset your ElevateX password within 30 minutes: {reset_url}",
+                },
+            )
+        if response.status_code not in (200, 201):
+            s.execute(delete(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash))
+            s.commit()
+            raise HTTPException(502, "The password reset email could not be sent. Please try again later.")
+    except httpx.RequestError:
+        s.execute(delete(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash))
+        s.commit()
+        raise HTTPException(502, "The email service could not be reached. Please try again later.")
+    return {"message": "If an account exists for that email, a reset link has been sent."}
+
+
+@app.post("/api/auth/password/reset")
+def reset_password(body: PasswordResetConfirmIn, s: Session = Depends(db)):
+    token_hash = hashlib.sha256(body.token.encode("utf-8")).hexdigest()
+    now = dt.datetime.utcnow()
+    record = s.scalar(select(PasswordResetToken).where(
+        PasswordResetToken.token_hash == token_hash,
+        PasswordResetToken.used_at.is_(None),
+        PasswordResetToken.expires_at > now,
+    ))
+    if not record:
+        raise HTTPException(400, "This reset link is invalid or expired. Request a new one.")
+    account = s.get(User, record.user_id)
+    if not account:
+        raise HTTPException(400, "This reset link is invalid or expired. Request a new one.")
+    account.password_hash = hash_pw(body.password)
+    record.used_at = now
+    s.execute(
+        delete(PasswordResetToken).where(
+            PasswordResetToken.user_id == account.id,
+            PasswordResetToken.id != record.id,
+        )
+    )
+    s.commit()
+    return {"message": "Your password has been reset. You can now log in."}
 
 
 @app.get("/api/auth/google/login")
