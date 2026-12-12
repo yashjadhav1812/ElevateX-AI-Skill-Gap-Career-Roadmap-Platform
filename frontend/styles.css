@@ -494,3 +494,46 @@ html body button.side-logout:hover{
 #app>aside#side .side-logout{margin-top:auto;border-top:1px solid rgba(196,181,253,.16) !important;padding:18px 10px 5px !important}
 @media(max-width:860px){#app>aside#side{box-shadow:20px 0 60px rgba(0,0,0,.42),inset -1px 0 0 rgba(255,255,255,.04)}}
 @media(prefers-reduced-motion:reduce){#app #navs .nav,#app #navs .nav svg{transition:none}}
+
+
+/* Compact sidebar navigation: fit the full menu without a sidebar scrollbar */
+#app{grid-template-columns:224px minmax(0,1fr) !important}
+#app>aside#side{
+  padding:16px 11px 12px !important;
+  gap:4px !important;
+  overflow:hidden !important;
+}
+#app>aside#side>.logo{
+  min-height:48px !important;
+  margin:0 2px 8px !important;
+  padding:0 8px 10px !important;
+  gap:9px !important;
+}
+#app>aside#side>.logo .logo-img{width:36px !important;height:36px !important}
+#app>aside#side>.logo>span{font-size:18px !important}
+#app #navs{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  gap:3px !important;
+  padding:2px 1px 6px !important;
+}
+#app #navs .nav{
+  min-height:38px !important;
+  padding:8px 10px !important;
+  gap:10px !important;
+  border-radius:10px !important;
+  font-size:12px !important;
+}
+#app #navs .nav svg{width:16px !important;height:16px !important;flex-basis:16px !important}
+#app>aside#side .side-logout{
+  flex:0 0 auto !important;
+  padding:12px 9px 4px !important;
+}
+@media(max-height:650px){
+  #app>aside#side{padding-top:10px !important;padding-bottom:8px !important}
+  #app>aside#side>.logo{min-height:40px !important;margin-bottom:4px !important;padding-bottom:7px !important}
+  #app>aside#side>.logo .logo-img{width:30px !important;height:30px !important}
+  #app #navs{gap:1px !important;padding-bottom:3px !important}
+  #app #navs .nav{min-height:33px !important;padding:6px 9px !important;font-size:11px !important}
+  #app>aside#side .side-logout{padding-top:8px !important}
+}
