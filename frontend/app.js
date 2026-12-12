@@ -83,7 +83,7 @@ function checkGoogleHash(){
 }
 async function forgot(){
  const e=$('email').value.trim();
- if(!/^\\S+@\\S+\\.\\S+$/.test(e))return msg('Enter your account email address first.');
+ if(!/^\S+@\S+\.\S+$/.test(e))return msg('Enter a valid email address first.');
  const btn=$('forgot');btn.disabled=true;btn.textContent='Sending reset link…';
  try{
   const r=await fetch(window.ELEVATEX_API+'/api/auth/password/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})});
