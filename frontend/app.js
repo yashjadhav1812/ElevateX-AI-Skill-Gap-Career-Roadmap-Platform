@@ -96,12 +96,14 @@ async function forgot(){
 let passwordResetToken=null;
 function showResetPanel(t){
  passwordResetToken=t;
- ['tLogin','tSignup','aTitle','aHint','nameRow','email','pw','pw2Row','pw','err','go','forgot'].forEach(id=>{const el=$(id);if(el)el.classList.add('hide');});
+ ['aTitle','aHint','nameRow','email','pw','pw2Row','err','go','forgot'].forEach(id=>{const el=$(id);if(el)el.classList.add('hide');});
+ $('email').previousElementSibling?.classList.add('hide');
+ $('pw').previousElementSibling?.classList.add('hide');
+ $('pw').parentElement?.classList.add('hide');
  document.querySelector('.tabs')?.classList.add('hide');
  document.querySelector('.or')?.classList.add('hide');
  document.querySelector('.g')?.classList.add('hide');
  $('resetPanel').classList.remove('hide');
- $('aTitle').textContent='Reset password';
  $('resetPw').focus();
 }
 function checkResetHash(){
