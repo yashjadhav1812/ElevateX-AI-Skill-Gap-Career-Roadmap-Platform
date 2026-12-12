@@ -81,7 +81,65 @@ function checkGoogleHash(){
  const t=p.get('google_token'),n=p.get('name'),em=p.get('email');
  if(t){history.replaceState(null,'',location.pathname+location.search);token=t;enter(n||'User',em||'');}
 }
-function forgot(){$('err').textContent='Password reset email needs the backend email service. Not configured yet.';}
+async function forgot(){
+ const e=$('email').value.trim();
+ if(!/^\\S+@\\S+\\.\\S+$/.test(e))return msg('Enter your account email address first.');
+ const btn=$('forgot');btn.disabled=true;btn.textContent='Sending reset link…';
+ try{
+  const r=await fetch(window.ELEVATEX_API+'/api/auth/password/forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Could not send the reset email.');
+  msg(d.message||'If an account exists for that email, a reset link has been sent.',true);
+ }catch(x){msg(x.message||'Could not reach the password reset service. Please try again.');}
+ finally{btn.disabled=false;btn.textContent='Forgot password?';}
+}
+let passwordResetToken=null;
+function showResetPanel(t){
+ passwordResetToken=t;
+ ['tLogin','tSignup','aTitle','aHint','nameRow','email','pw','pw2Row','pw','err','go','forgot'].forEach(id=>{const el=$(id);if(el)el.classList.add('hide');});
+ document.querySelector('.tabs')?.classList.add('hide');
+ document.querySelector('.or')?.classList.add('hide');
+ document.querySelector('.g')?.classList.add('hide');
+ $('resetPanel').classList.remove('hide');
+ $('aTitle').textContent='Reset password';
+ $('resetPw').focus();
+}
+function checkResetHash(){
+ const m=location.hash.match(/^#reset=([^&]+)/);
+ if(!m)return false;
+ showLogin();
+ showResetPanel(decodeURIComponent(m[1]));
+ history.replaceState(null,'',location.pathname+location.search);
+ return true;
+}
+function backToLogin(){
+ passwordResetToken=null;
+ $('resetPanel').classList.add('hide');
+ document.querySelector('.tabs')?.classList.remove('hide');
+ document.querySelector('.or')?.classList.remove('hide');
+ document.querySelector('.g')?.classList.remove('hide');
+ ['tLogin','tSignup','aTitle','aHint','email','pw','err','go','forgot'].forEach(id=>$(id)?.classList.remove('hide'));
+ $('nameRow').classList.add('hide');$('pw2Row').classList.add('hide');
+ tab('login');
+}
+async function submitPasswordReset(){
+ const p=$('resetPw').value,p2=$('resetPw2').value,btn=$('resetSubmit');
+ $('resetErr').textContent='';
+ if(!passwordResetToken)return $('resetErr').textContent='Reset link is missing. Request a new one.';
+ if(p.length<8)return $('resetErr').textContent='Password must be at least 8 characters.';
+ if(p!==p2)return $('resetErr').textContent='Passwords do not match.';
+ btn.disabled=true;btn.textContent='Saving…';
+ try{
+  const r=await fetch(window.ELEVATEX_API+'/api/auth/password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:passwordResetToken,password:p})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Could not reset password.');
+  passwordResetToken=null;
+  $('resetErr').style.color='var(--ok)';$('resetErr').textContent=d.message||'Password updated. You can now log in.';
+  $('resetPw').value='';$('resetPw2').value='';
+  setTimeout(()=>{backToLogin();msg('Password updated. Log in with your new password.',true);},900);
+ }catch(x){$('resetErr').style.color='';$('resetErr').textContent=x.message||'Reset failed. Request a new link.';}
+ finally{btn.disabled=false;btn.textContent='Save new password';}
+}
 function saveSession(){try{if(user)localStorage.setItem('ex_session',JSON.stringify({user,mail,token,page}));}catch(e){}}
 function restoreSession(){
  if(user)return;
@@ -791,7 +849,7 @@ async function remoteAuth(e,p,n){
  }catch(x){msg('Cannot reach the server at '+window.ELEVATEX_API+'. Is the backend running?');}
 }
 checkGoogleHash();
-restoreSession();
+if(!checkResetHash())restoreSession();
 (function initLandingAnimations(){
  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const b=document.querySelector('.hero h1 b');
