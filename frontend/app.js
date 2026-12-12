@@ -245,33 +245,14 @@ function runSearch(){const q=$('q').value.trim();if(q)toRoles(q);}
 function closeSearch(){$('sres').classList.add('hide');}
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch();if(e.key==='Escape')closeSearch();});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))closeSearch();if(!e.target.closest('.nwrap'))closeNotifs();});
-let notifsRead=false;
-function getNotifs(){
- const list=[];
- const ro=target&&roleByName(target);
- const unv=Object.keys(skills).filter(s=>!skills[s]?.verified);
- if(!target)list.push({t:'Set a target career',d:'Pick a role in Career Explorer to unlock personalized gaps & roadmaps.',sec:'Career Explorer'});
- if(!Object.keys(skills).length)list.push({t:'Add your current skills',d:'Enter your skills in Skill Gap Analyzer to compute role readiness.',sec:'Skill Gap Analyzer'});
- if(unv.length)list.push({t:`${unv.length} unverified skill(s)`,d:'Pass a Skill Assessment (≥ 2/3) to upgrade from 0.5× to 1.0× weight.',sec:'Skill Assessment'});
- if(ro){
-  const rm=roadmapStats(ro);
-  if(rm.done<rm.total)list.push({t:`${ro[1]} roadmap: ${rm.pct}%`,d:`${rm.done}/${rm.total} tasks completed. Keep going!`,sec:'My Roadmaps'});
- }
- if(assessments.length){
-  const a=assessments[0];
-  list.push({t:`Latest assessment: ${a.skill}`,d:`Scored ${a.score}/${a.total} (${a.passed?'Verified '+a.level:'Needs revision'}).`,sec:'Skill Assessment'});
- }
- return list;
-}
+// Notifications stay empty until backed by genuine server-side events.
+function getNotifs(){return [];}
 function updateNotifDot(){
- const d=$('ndot');if(!d)return;
- d.classList.toggle('hide',notifsRead||!getNotifs().length);
+ const d=$('ndot');if(d)d.classList.add('hide');
 }
 function renderNotifs(){
  const p=$('npanel');if(!p)return;
- const items=getNotifs();
- p.innerHTML=`<div class="nhead"><b>Notifications (${items.length})</b>${items.length?`<button type="button" class="link" style="margin:0" onclick="notifsRead=true;updateNotifDot();closeNotifs()">Mark read</button>`:''}</div>`+
-  (items.length?items.map(n=>`<button type="button" class="nitem" onclick="notifsRead=true;go('${n.sec}')"><b>${esc(n.t)}</b><small>${esc(n.d)}</small></button>`).join(''):'<p class="note" style="margin:6px 4px">You are all caught up!</p>');
+ p.innerHTML='<div class="nhead"><b>Notifications</b></div><p class="note" style="margin:6px 4px">No notifications yet.</p>';
 }
 function toggleNotifs(e){
  if(e)e.stopPropagation();
