@@ -43,6 +43,18 @@
       <div class="err" id="err" role="alert"></div>
       <button class="pill full" id="go" onclick="submitAuth()">Login</button>
       <button class="link" id="forgot" onclick="forgot()">Forgot password?</button>
+      <div id="resetPanel" class="reset-panel hide">
+        <h2>Choose a new password</h2>
+        <p class="hint">Your reset link is verified for this one-time password change.</p>
+        <label for="resetPw">New password</label>
+        <div class="pw-wrap"><input id="resetPw" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><button type="button" class="pw-eye" onclick="togglePw('resetPw',this)" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <label for="resetPw2">Confirm new password</label>
+        <div class="pw-wrap"><input id="resetPw2" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your new password"><button type="button" class="pw-eye" onclick="togglePw('resetPw2',this)" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="err" id="resetErr" role="alert"></div>
+        <button class="pill full" id="resetSubmit" onclick="submitPasswordReset()">Save new password</button>
+        <button class="link" type="button" onclick="backToLogin()">Back to login</button>
+      </div>
+
       <div class="or">or</div>
       <button class="g" onclick="googleSignIn()">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.7 2.3-7.7 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
