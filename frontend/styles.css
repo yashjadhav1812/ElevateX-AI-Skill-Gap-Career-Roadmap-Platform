@@ -397,3 +397,10 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 
 /* Enforce a solid purple hero highlight; no gradient or animation */
 .hero h1 b.cwave{color:#a855f7!important;-webkit-text-fill-color:#a855f7!important;background:none!important;background-image:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;animation:none!important;transition:none!important}
+
+/* Password reset panel */
+.reset-panel{margin-top:8px}
+.reset-panel h2{margin:0 0 8px}
+.reset-panel .hint{margin:0 0 22px}
+.reset-panel .link{display:block;margin-top:14px}
+.reset-panel button:disabled,#forgot:disabled{opacity:.65;cursor:wait}
