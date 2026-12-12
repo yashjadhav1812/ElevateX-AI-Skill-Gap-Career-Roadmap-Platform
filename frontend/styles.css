@@ -394,26 +394,20 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 @media(prefers-reduced-motion:reduce){.visual-window{transform:none}}
 
 
-/* Subtle, continuous violet text shimmer on the hero highlight */
+/* Smooth whole-word color transition: the text stays one uniform color */
 .hero h1 b.cwave{
-  color:transparent!important;
-  background-image:linear-gradient(105deg,
-    #a855f7 0%,
-    #ad5af5 24%,
-    #b15cf2 48%,
-    #aa58f4 72%,
-    #a855f7 100%);
-  background-size:220% 100%;
-  background-position:0% 50%;
-  -webkit-background-clip:text;
-  background-clip:text;
-  animation:quietVioletDrift 24s ease-in-out infinite alternate!important;
-  will-change:background-position;
+  display:inline-block;
+  color:#c76af3!important;
+  background:none!important;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+  animation:softVioletPulse 12s ease-in-out infinite!important;
+  will-change:color;
 }
-@keyframes quietVioletDrift{
-  0%{background-position:0% 50%}
-  100%{background-position:100% 50%}
+@keyframes softVioletPulse{
+  0%,100%{color:#c76af3}
+  50%{color:#a855f7}
 }
 @media(prefers-reduced-motion:reduce){
-  .hero h1 b.cwave{animation:none!important;background-position:50% 50%}
+  .hero h1 b.cwave{animation:none!important;color:#c76af3!important}
 }
