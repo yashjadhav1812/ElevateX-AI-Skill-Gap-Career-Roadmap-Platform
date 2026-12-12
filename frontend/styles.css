@@ -414,30 +414,46 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 #loginPage .inspire-orb.inspire-logo img{width:100%;height:100%;object-fit:contain;}
 
 
-/* Force solid sign-out styling; keep the button independent of the purple dashboard background */
+/* Solid white card sits behind each sign-out button; button itself stays visibly red */
 html body #app button.logout-btn,
 html body button.side-logout{
+  position:relative !important;
+  isolation:isolate !important;
+  z-index:0 !important;
   appearance:none !important;
   -webkit-appearance:none !important;
-  background-color:#ffe4e6 !important;
+  background:#dc2626 !important;
   background-image:none !important;
-  color:#dc2626 !important;
-  border:1px solid #fda4af !important;
-  box-shadow:0 0 0 8px #fff, 0 5px 16px rgba(0,0,0,.12) !important;
-  border-radius:12px !important;
+  color:#ffffff !important;
+  border:1px solid #b91c1c !important;
+  border-radius:10px !important;
+  box-shadow:none !important;
   opacity:1 !important;
   mix-blend-mode:normal !important;
   filter:none !important;
 }
+html body #app button.logout-btn::before,
+html body button.side-logout::before{
+  content:"" !important;
+  position:absolute !important;
+  inset:-9px !important;
+  z-index:-1 !important;
+  display:block !important;
+  background:#ffffff !important;
+  border:1px solid #e5e7eb !important;
+  border-radius:15px !important;
+  box-shadow:0 4px 14px rgba(0,0,0,.14) !important;
+  pointer-events:none !important;
+}
 html body #app button.logout-btn svg,
 html body button.side-logout svg{
-  color:#dc2626 !important;
-  stroke:#dc2626 !important;
+  color:#ffffff !important;
+  stroke:#ffffff !important;
 }
 html body #app button.logout-btn:hover,
 html body button.side-logout:hover{
-  background-color:#fecdd3 !important;
+  background:#b91c1c !important;
   background-image:none !important;
-  color:#b91c1c !important;
-  border-color:#fb7185 !important;
+  color:#ffffff !important;
+  border-color:#991b1b !important;
 }
