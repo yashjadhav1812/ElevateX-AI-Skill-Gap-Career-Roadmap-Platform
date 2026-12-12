@@ -403,7 +403,3 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
   background-clip:border-box;
   animation:none!important;
 }
-
-/* ElevateX brand mark in the login inspiration panel */
-.login-inspiration .inspire-logo{display:flex;align-items:center;justify-content:center;overflow:hidden}
-.login-inspiration .inspire-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:inherit}
