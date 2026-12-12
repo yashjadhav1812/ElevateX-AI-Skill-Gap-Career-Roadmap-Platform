@@ -537,3 +537,59 @@ html body button.side-logout:hover{
   #app #navs .nav{min-height:33px !important;padding:6px 9px !important;font-size:11px !important}
   #app>aside#side .side-logout{padding-top:8px !important}
 }
+
+
+/* Sign Out buttons: remove the oversized backing pseudo-card and use one consistent red treatment */
+html body #app button.logout-btn,
+html body #app button.side-logout{
+  position:relative !important;
+  isolation:auto !important;
+  z-index:auto !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:6px !important;
+  width:auto !important;
+  min-height:32px !important;
+  padding:7px 11px !important;
+  border:1px solid #ef4444 !important;
+  border-radius:9px !important;
+  background:#fff1f2 !important;
+  background-image:none !important;
+  color:#dc2626 !important;
+  -webkit-text-fill-color:#dc2626 !important;
+  font-size:11px !important;
+  font-weight:650 !important;
+  line-height:1.2 !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+  filter:none !important;
+  mix-blend-mode:normal !important;
+  transform:none !important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease !important;
+}
+html body #app button.logout-btn::before,
+html body #app button.side-logout::before{content:none !important;display:none !important}
+html body #app button.logout-btn svg,
+html body #app button.side-logout svg{
+  width:14px !important;height:14px !important;
+  color:#dc2626 !important;stroke:#dc2626 !important;
+}
+html body #app button.logout-btn:hover,
+html body #app button.side-logout:hover{
+  background:#fee2e2 !important;
+  border-color:#dc2626 !important;
+  color:#b91c1c !important;
+  -webkit-text-fill-color:#b91c1c !important;
+  transform:translateY(-1px) !important;
+}
+html body #app>aside#side button.side-logout{
+  width:100% !important;
+  justify-content:flex-start !important;
+  margin-top:auto !important;
+  padding:11px 12px !important;
+  border-top:1px solid rgba(196,181,253,.16) !important;
+  border-radius:9px !important;
+}
+html body #app .who button.logout-btn{margin-left:8px !important;flex:0 0 auto !important}
