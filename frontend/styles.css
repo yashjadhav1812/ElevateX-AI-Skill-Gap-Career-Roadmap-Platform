@@ -420,7 +420,9 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
   background:#fff1f2 !important;
   color:#dc2626 !important;
   border:1px solid #fecdd3 !important;
-  box-shadow:none !important;
+  /* White backing card keeps the red button visually separate from the purple surface */
+  box-shadow:0 0 0 8px #fff, 0 5px 16px rgba(0,0,0,.12) !important;
+  border-radius:12px !important;
 }
 #app .logout-btn svg,
 #app .side-logout svg{color:#dc2626 !important;stroke:currentColor;}
