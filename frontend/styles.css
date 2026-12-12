@@ -404,3 +404,6 @@ aside.open{transform:none}.menu{display:block}.who span{display:none}.kpis{grid-
 .reset-panel .hint{margin:0 0 22px}
 .reset-panel .link{display:block;margin-top:14px}
 .reset-panel button:disabled,#forgot:disabled{opacity:.65;cursor:wait}
+
+/* Use the repository’s original ElevateX logo asset on the login screen */
+.inspire-orb.inspire-logo img{display:block;width:58px;height:58px;max-width:100%;max-height:100%;object-fit:contain;}
