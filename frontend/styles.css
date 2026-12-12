@@ -468,3 +468,29 @@ html body button.side-logout:hover{
   -webkit-text-fill-color:#d00000 !important;
   border-color:#d00000 !important;
 }
+
+
+/* ElevateX premium sidebar refresh */
+#app>aside#side{
+  position:relative;isolation:isolate;overflow-x:hidden;
+  background:radial-gradient(ellipse at 12% 0%,rgba(124,58,237,.30),transparent 38%),radial-gradient(ellipse at 100% 72%,rgba(14,165,233,.13),transparent 36%),linear-gradient(165deg,#10152b 0%,#111027 48%,#090d1c 100%) !important;
+  border-right:1px solid rgba(167,139,250,.24) !important;
+  box-shadow:12px 0 42px rgba(3,7,18,.28),inset -1px 0 0 rgba(255,255,255,.035);
+  padding:25px 15px 18px !important;gap:7px !important;
+}
+#app>aside#side::before{content:"";position:absolute;z-index:-1;top:105px;left:-95px;width:230px;height:230px;border-radius:50%;background:rgba(124,58,237,.16);filter:blur(65px);pointer-events:none}
+#app>aside#side::after{content:"";position:absolute;z-index:-1;right:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(167,139,250,.48) 24%,rgba(56,189,248,.22) 76%,transparent);pointer-events:none}
+#app>aside#side>.logo{position:relative;display:flex;align-items:center;gap:12px;min-height:62px;margin:0 2px 15px;padding:0 9px 18px !important;border-bottom:1px solid rgba(196,181,253,.15)}
+#app>aside#side>.logo .logo-img{width:42px;height:42px;padding:5px;border-radius:13px;background:linear-gradient(145deg,rgba(139,92,246,.22),rgba(56,189,248,.10));border:1px solid rgba(196,181,253,.23);box-shadow:0 7px 22px rgba(124,58,237,.18)}
+#app>aside#side>.logo>span{font-size:20px;letter-spacing:-.6px;font-weight:700}
+#app #navs{display:flex;flex-direction:column;gap:6px;padding:5px 1px 12px}
+#app #navs .nav{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:46px;padding:11px 13px;overflow:hidden;border:1px solid transparent;border-radius:13px;background:transparent;color:#aeb8d0;font-size:13px;font-weight:500;letter-spacing:.08px;text-align:left;box-shadow:none;transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
+#app #navs .nav svg{width:18px;height:18px;flex:0 0 18px;color:#8e9ab7;opacity:.92;transition:color .22s ease,transform .22s ease,opacity .22s ease}
+#app #navs .nav:hover{transform:translateX(3px);color:#f5f3ff;background:linear-gradient(100deg,rgba(139,92,246,.17),rgba(56,189,248,.055));border-color:rgba(167,139,250,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#app #navs .nav:hover svg{color:#c4b5fd;transform:scale(1.08)}
+#app #navs .nav[aria-current="page"]{color:#fff;font-weight:650;background:linear-gradient(105deg,rgba(124,58,237,.92),rgba(91,60,190,.82) 62%,rgba(49,46,129,.76));border-color:rgba(196,181,253,.38);box-shadow:0 8px 22px rgba(76,29,149,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+#app #navs .nav[aria-current="page"]::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 5px 5px 0;background:#a5f3fc;box-shadow:0 0 12px rgba(103,232,249,.8)}
+#app #navs .nav[aria-current="page"] svg{color:#e9d5ff;opacity:1}
+#app>aside#side .side-logout{margin-top:auto;border-top:1px solid rgba(196,181,253,.16) !important;padding:18px 10px 5px !important}
+@media(max-width:860px){#app>aside#side{box-shadow:20px 0 60px rgba(0,0,0,.42),inset -1px 0 0 rgba(255,255,255,.04)}}
+@media(prefers-reduced-motion:reduce){#app #navs .nav,#app #navs .nav svg{transition:none}}
