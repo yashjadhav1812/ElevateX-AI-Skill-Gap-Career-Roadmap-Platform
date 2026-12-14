@@ -451,10 +451,13 @@ async def _run_gemini(
     actions_out: list[dict[str, Any]],
     tools_used: list[str],
 ) -> str:
-    url = (
-        cfg["base_url"]
-        or f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['model']}:generateContent?key={cfg['api_key']}"
-    )
+    # Try the configured model first, then stable lighter Flash models when
+    # Google temporarily returns capacity/rate-limit or model-unavailable errors.
+    model_candidates = [cfg["model"]]
+    if not cfg.get("base_url"):
+        model_candidates.extend(["gemini-3.5-flash-lite", "gemini-3.5-flash"])
+    model_candidates = list(dict.fromkeys(model_candidates))
+
     contents: list[dict[str, Any]] = []
     for h in history[-10:]:
         role = "model" if h.get("role") == "assistant" else "user"
@@ -470,7 +473,7 @@ async def _run_gemini(
         for t in AGENT_TOOLS
     ]
 
-    async with httpx.AsyncClient(timeout=20) as client:
+    async with httpx.AsyncClient(timeout=30) as client:
         for _ in range(4):
             payload = {
                 "systemInstruction": {"parts": [{"text": _system_prompt(profile)}]},
@@ -478,17 +481,45 @@ async def _run_gemini(
                 "tools": [{"functionDeclarations": declarations}],
                 "generationConfig": {"temperature": 0.5, "maxOutputTokens": 1400},
             }
-            resp = await client.post(url, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
-            candidate = data["candidates"][0]["content"]
+
+            data = None
+            last_error = None
+            for model in model_candidates:
+                url = (
+                    cfg["base_url"]
+                    or f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={cfg['api_key']}"
+                )
+                try:
+                    resp = await client.post(url, json=payload)
+                    if resp.is_success:
+                        data = resp.json()
+                        break
+                    # Fail over only for temporary capacity/rate limits or
+                    # model availability errors. Auth and malformed requests
+                    # should be reported directly rather than masked.
+                    if resp.status_code not in (404, 429, 500, 502, 503, 504):
+                        resp.raise_for_status()
+                    last_error = f"Gemini model {model} returned HTTP {resp.status_code}: {resp.text[:1200]}"
+                except httpx.HTTPError as exc:
+                    last_error = str(exc)
+
+            if data is None:
+                raise RuntimeError(
+                    "Gemini is temporarily unavailable across the configured and fallback models. "
+                    + (last_error or "Please try again shortly.")
+                )
+
+            candidates = data.get("candidates") or []
+            if not candidates:
+                raise RuntimeError("Gemini returned no response candidates.")
+            candidate = candidates[0].get("content") or {}
             parts = candidate.get("parts", [])
             contents.append({"role": "model", "parts": parts})
 
             fn_calls = [p["functionCall"] for p in parts if "functionCall" in p]
             if not fn_calls:
                 text_parts = [p.get("text", "") for p in parts if "text" in p]
-                return "\n".join(t for t in text_parts if t).strip() or "Done."
+                return "\\n".join(t for t in text_parts if t).strip() or "Done."
 
             fn_responses = []
             for call in fn_calls:
