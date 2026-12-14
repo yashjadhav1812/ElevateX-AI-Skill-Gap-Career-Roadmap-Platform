@@ -36,9 +36,9 @@ if not JWT_SECRET:
     raise RuntimeError("JWT_SECRET is missing. Configure a secure JWT_SECRET in Vercel.")
 
 try:
-    JWT_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", os.getenv("JWT_HOURS", "12")))
+    JWT_HOURS = int(os.getenv("SESSION_TTL_HOURS", os.getenv("JWT_EXPIRE_HOURS", os.getenv("JWT_HOURS", "12"))))
 except ValueError as exc:
-    raise RuntimeError("JWT_EXPIRE_HOURS must be a positive integer.") from exc
+    raise RuntimeError("SESSION_TTL_HOURS must be a positive integer.") from exc
 if JWT_HOURS <= 0:
     raise RuntimeError("JWT_EXPIRE_HOURS must be a positive integer.")
 
