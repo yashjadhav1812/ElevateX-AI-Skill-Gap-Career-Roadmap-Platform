@@ -1,0 +1,3 @@
+[tool.vercel]
+# FastAPI application entrypoint for this repository's backend/ layout.
+entrypoint = "backend/main.py"
