@@ -115,7 +115,7 @@ PRE: dict[str, list[str]] = {
 LEVEL_WEIGHTS = {"Beginner": 0.25, "Developing": 0.5, "Proficient": 0.85}
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.0-flash",
+    "gemini": "gemini-3.8-flash",
     "openai": "gpt-4o-mini",
     "anthropic": "claude-3-5-haiku-latest",
 }
