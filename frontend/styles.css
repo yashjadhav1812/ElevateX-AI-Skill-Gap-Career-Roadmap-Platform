@@ -763,7 +763,7 @@ html body #app .who button.logout-btn{margin-left:8px !important;flex:0 0 auto !
 
 /* Sidebar: flat solid background, no gradient or background transitions */
 #app>aside#side{
-  background:#530063 !important;
+  background:#320047 !important;
   background-image:none !important;
   transition:none !important;
   animation:none !important;
