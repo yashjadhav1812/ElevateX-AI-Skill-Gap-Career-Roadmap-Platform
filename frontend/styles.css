@@ -840,3 +840,13 @@ html body #app>aside#side>button.side-logout:focus-visible{
   outline:2px solid rgba(248,113,113,.35) !important;
   outline-offset:2px !important;
 }
+
+
+/* Remove the cyan vertical accent from the selected sidebar item */
+#app #navs .nav[aria-current="page"]::before{
+  content:none !important;
+  display:none !important;
+  width:0 !important;
+  background:none !important;
+  box-shadow:none !important;
+}
