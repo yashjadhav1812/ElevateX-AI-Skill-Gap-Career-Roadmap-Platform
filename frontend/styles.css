@@ -593,3 +593,99 @@ html body #app>aside#side button.side-logout{
   border-radius:9px !important;
 }
 html body #app .who button.logout-btn{margin-left:8px !important;flex:0 0 auto !important}
+
+
+/* ElevateX dashboard refinement — stronger card definition, depth and restrained motion */
+#app #view{padding-bottom:36px}
+#app #view>.card,
+#app #view .grid>.card,
+#app #view .profile-layout>.card,
+#app #view .settings-grid>.card{
+  position:relative;
+  border:1px solid rgba(167,139,250,.30)!important;
+  background:linear-gradient(145deg,rgba(35,20,68,.94),rgba(17,9,37,.96))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 12px 30px rgba(3,2,18,.24),0 0 0 1px rgba(124,58,237,.055)!important;
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),border-color .24s ease,box-shadow .24s ease,background .24s ease!important;
+}
+#app #view>.card:hover,
+#app #view .grid>.card:hover,
+#app #view .profile-layout>.card:hover,
+#app #view .settings-grid>.card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(192,132,252,.62)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 18px 38px rgba(3,2,18,.34),0 0 24px rgba(124,58,237,.12)!important;
+}
+#app #view .dash-hero{
+  border-color:rgba(192,132,252,.42)!important;
+  background:radial-gradient(ellipse at 90% 10%,rgba(139,92,246,.22),transparent 45%),linear-gradient(115deg,rgba(58,29,104,.96),rgba(20,10,43,.98))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 16px 36px rgba(3,2,18,.28),0 0 28px rgba(124,58,237,.10)!important;
+  padding:24px!important;
+}
+#app #view .kpis{gap:14px}
+#app #view .kpi{
+  min-height:148px;
+  overflow:hidden;
+  border-color:rgba(167,139,250,.32)!important;
+  background:linear-gradient(155deg,rgba(35,20,68,.96),rgba(17,9,37,.98))!important;
+}
+#app #view .kpi::after{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(192,132,252,.78),rgba(103,232,249,.42),transparent);
+  opacity:.62;pointer-events:none;
+}
+#app #view .kpi .n{letter-spacing:-.045em;font-size:31px}
+#app #view .kpi .l{color:#c4b5e5;font-size:12px}
+#app #view .kpi .ic{border-color:rgba(192,132,252,.48);background:linear-gradient(145deg,rgba(124,58,237,.32),rgba(56,189,248,.09))}
+#app #view .two>.card,#app #view .three>.card{padding:20px}
+#app #view .two>.card>h3,#app #view .three>.card>h3{font-size:15px;letter-spacing:-.015em;margin-bottom:16px}
+#app #view .act{
+  border:1px solid rgba(167,139,250,.18);
+  background:linear-gradient(110deg,rgba(124,58,237,.075),rgba(255,255,255,.018));
+  transition:transform .2s ease,border-color .2s ease,background .2s ease;
+}
+#app #view .act-go:hover{transform:translateX(3px);border-color:rgba(192,132,252,.42);background:linear-gradient(110deg,rgba(124,58,237,.16),rgba(255,255,255,.035))}
+#app #view .rows>div{border-bottom-color:rgba(196,181,253,.13)}
+#app #view .ring svg{filter:drop-shadow(0 5px 16px rgba(124,58,237,.14))}
+#app #view .bar2{background:rgba(196,181,253,.13);border:1px solid rgba(196,181,253,.10);overflow:hidden}
+#app #view .bar2 i{box-shadow:0 0 14px rgba(168,85,247,.32)}
+#app #view .cats{gap:8px}
+#app #view .cats button{border:1px solid rgba(167,139,250,.24);transition:background .2s ease,border-color .2s ease,transform .2s ease}
+#app #view .cats button:hover{transform:translateY(-1px);border-color:rgba(192,132,252,.55)}
+#app #view input,#app #view select,#app #view textarea{
+  border-color:rgba(167,139,250,.28);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+#app #view input:focus,#app #view select:focus,#app #view textarea:focus{
+  border-color:rgba(192,132,252,.8);
+  box-shadow:0 0 0 3px rgba(139,92,246,.14);
+  outline:none;
+}
+#app #view .qcard,#app #view .task-item,#app #view .profile-link{
+  border-color:rgba(167,139,250,.23);
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+#app #view .qcard:hover,#app #view .task-item:hover,#app #view .profile-link:hover{
+  border-color:rgba(192,132,252,.48);
+}
+#app #view .pt{letter-spacing:-.035em}
+#app #view>p{color:#bdb0dc;line-height:1.75}
+#app #view .tag{border-color:rgba(192,132,252,.25)}
+#app #view .pill{box-shadow:0 7px 20px rgba(105,35,210,.25);transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+#app #view .pill:hover{transform:translateY(-2px);box-shadow:0 11px 26px rgba(105,35,210,.34);filter:brightness(1.06)}
+#app #view .sec{transition:transform .2s ease,border-color .2s ease,background .2s ease}
+#app #view .sec:hover{transform:translateY(-1px);border-color:rgba(192,132,252,.48)}
+@media(max-width:900px){
+  #app #view .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app #view .dash-hero{padding:20px!important}
+}
+@media(max-width:560px){
+  #app #view .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #app #view .kpi{min-height:128px;padding:14px}
+  #app #view .kpi .n{font-size:27px}
+  #app #view .two>.card,#app #view .three>.card{padding:16px}
+  #app #view .dash-hero{padding:17px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app #view .card,#app #view .act,#app #view .cats button,#app #view .pill,#app #view .sec{transition:none!important;animation:none!important}
+  #app #view .card:hover,#app #view .act-go:hover{transform:none!important}
+}
