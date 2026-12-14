@@ -850,3 +850,14 @@ html body #app>aside#side>button.side-logout:focus-visible{
   background:none !important;
   box-shadow:none !important;
 }
+/* Remove decorative corner glows from the signed-in dashboard canvas */
+#app{
+  background:var(--ink)!important;
+  background-image:none!important;
+}
+#app>main,
+#app main,
+#app #view{
+  background-color:transparent!important;
+  background-image:none!important;
+}
