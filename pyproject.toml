@@ -1,3 +1,0 @@
-[tool.vercel]
-# Import path to the FastAPI application in this repository's backend/ package.
-entrypoint = "backend.main:app"
