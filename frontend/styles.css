@@ -759,3 +759,35 @@ html body #app .who button.logout-btn{margin-left:8px !important;flex:0 0 auto !
   #app #view .card{animation:none!important;transition:none!important}
   #app #view .card:hover{transform:none!important}
 }
+
+
+/* Sidebar: flat solid background, no gradient or background transitions */
+#app>aside#side{
+  background:#111827 !important;
+  background-image:none !important;
+  transition:none !important;
+  animation:none !important;
+  box-shadow:none !important;
+}
+#app>aside#side::before,
+#app>aside#side::after{
+  display:none !important;
+  content:none !important;
+}
+#app #navs .nav,
+#app #navs .nav svg{
+  transition:none !important;
+}
+#app #navs .nav:hover{
+  transform:none !important;
+  background:#1f2937 !important;
+  background-image:none !important;
+  border-color:#374151 !important;
+  box-shadow:none !important;
+}
+#app #navs .nav[aria-current="page"]{
+  background:#5b21b6 !important;
+  background-image:none !important;
+  transition:none !important;
+  box-shadow:none !important;
+}
