@@ -1707,3 +1707,38 @@ html[data-theme="light"] #app #view .pref-danger .danger-btn{
     min-width:96px!important;
   }
 }
+
+
+/* Pin the Settings sign-out label independently of inherited button typography */
+#app #view .pref-security-actions > button.signout-action{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  font-size:0!important;
+  line-height:0!important;
+}
+#app #view .pref-security-actions > button.signout-action > .signout-label{
+  display:block!important;
+  position:static!important;
+  flex:none!important;
+  margin:0!important;
+  padding:0!important;
+  color:#A30000!important;
+  -webkit-text-fill-color:#A30000!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-style:normal!important;
+  font-weight:750!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  text-align:center!important;
+  text-indent:0!important;
+  white-space:nowrap!important;
+  transform:none!important;
+}
+#app #view .pref-security-actions > button.signout-action:hover > .signout-label,
+#app #view .pref-security-actions > button.signout-action:focus-visible > .signout-label{
+  color:#A30000!important;
+  -webkit-text-fill-color:#A30000!important;
+}
