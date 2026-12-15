@@ -1002,7 +1002,10 @@ html body #app button.signout-action.profile-signout {
   background-image: none !important;
   color: #A30000 !important;
   -webkit-text-fill-color: #A30000 !important;
-  font: 700 18px/1.1 inherit !important;
+  font-family: inherit !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
   letter-spacing: 0 !important;
   text-decoration: none !important;
   text-shadow: none !important;
