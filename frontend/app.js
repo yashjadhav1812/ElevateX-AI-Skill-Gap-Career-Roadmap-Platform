@@ -158,7 +158,7 @@ function enter(name,em,startPage){user=name;mail=em||'';profileAvatar='';try{pro
  $('uname').textContent=name;$('avatar').innerHTML=avatarMarkup();nav();render();initAI();pullRemoteState();pullProfile();}
 function logout(){stopPop();user=null;token=null;profileAvatar='';page='Overview';try{localStorage.removeItem('ex_session');}catch(e){}$('app').classList.add('hide');$('assist').classList.add('hide');$('land').classList.remove('hide');$('pw').value='';}
 function nav(){$('navs').innerHTML=Object.keys(ico).map(n=>`<button class="nav" ${n===page?'aria-current="page"':''} onclick="go('${n}')">${svg(n)}${n}</button>`).join('');updateNotifDot();}
-function go(n){page=n;saveSession();closeNotifs();nav();render();side.classList.remove('open');}
+function go(n){page=n;if(n==='Skill Gap Analyzer')gtab='gap';saveSession();closeNotifs();nav();render();side.classList.remove('open');}
 
 const kp=[['Skills assessed','M9 11l3 3 8-8'],['Skills mastered','M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z'],['Active goals','M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M12 12h.01'],['Projects completed','M3 7h18v13H3zM9 7V4h6v3'],['Certifications earned','M12 9m-6 0a6 6 0 1012 0 6 6 0 10-12 0M8.5 14L7 22l5-3 5 3-1.5-8']];
 function render(){
