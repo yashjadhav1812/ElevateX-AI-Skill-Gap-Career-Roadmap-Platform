@@ -1085,3 +1085,27 @@ html body #app button.signout-action svg {
   height: 15px !important;
   flex-basis: 15px !important;
 }
+
+
+/* Weekly Planner — clear, compact checklist hierarchy */
+#app #view .planner-checklist{padding:22px!important;min-width:0}
+#app #view .planner-checklist-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+#app #view .planner-checklist-head h3{margin:0 0 4px}
+#app #view .planner-checklist-head .note{margin:0;line-height:1.5}
+#app #view .planner-count{flex:none;border:1px solid rgba(192,132,252,.34);background:rgba(124,58,237,.16);color:#e9d5ff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:600;white-space:nowrap}
+#app #view .planner-check-progress{height:6px;border-radius:999px;background:rgba(196,181,253,.14);overflow:hidden;margin:0 0 16px}
+#app #view .planner-check-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#c084fc);transition:width .25s ease}
+#app #view .planner-task-list{display:grid;gap:9px}
+#app #view .planner-task-list .planner-task{display:grid;grid-template-columns:42px 18px minmax(0,1fr) auto;align-items:center;gap:11px;margin:0;padding:13px 14px;border:1px solid rgba(183,148,255,.24);border-radius:14px;background:linear-gradient(110deg,rgba(124,58,237,.10),rgba(255,255,255,.025));transition:border-color .18s ease,background .18s ease,transform .18s ease}
+#app #view .planner-task-list .planner-task:hover{border-color:rgba(192,132,252,.62);background:linear-gradient(110deg,rgba(124,58,237,.17),rgba(255,255,255,.045));transform:translateY(-1px)}
+#app #view .planner-day{display:grid;place-items:center;min-height:30px;padding:0 7px;border-radius:9px;background:rgba(139,92,246,.18);border:1px solid rgba(192,132,252,.28);color:#e9d5ff;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+#app #view .planner-task-list .planner-task input{width:17px;height:17px;margin:0;accent-color:#a78bfa;cursor:pointer}
+#app #view .planner-task-copy{min-width:0}
+#app #view .planner-task-copy b{display:block;color:#fff;font-size:13px;font-weight:600;line-height:1.4}
+#app #view .planner-task-copy small{display:block;margin-top:4px;color:#bdb0dc;font-size:11px;line-height:1.45}
+#app #view .planner-task-list .planner-task em{align-self:center;padding:5px 8px;border-radius:8px;background:rgba(196,181,253,.10);color:#d8b4fe;font-size:10px;font-weight:700;white-space:nowrap}
+#app #view .planner-task-list .planner-task.done{opacity:.78;border-color:rgba(74,222,128,.25);background:rgba(34,197,94,.055)}
+#app #view .planner-task-list .planner-task.done .planner-day{background:rgba(34,197,94,.12);border-color:rgba(74,222,128,.25);color:#bbf7d0}
+#app #view .planner-task-list .planner-task.done .planner-task-copy b{color:#c4b5d9;text-decoration:line-through}
+@media(max-width:560px){#app #view .planner-checklist{padding:16px!important}#app #view .planner-task-list .planner-task{grid-template-columns:34px 18px minmax(0,1fr);gap:9px;padding:11px}#app #view .planner-task-list .planner-task em{grid-column:3;justify-self:start;margin-top:-2px}#app #view .planner-checklist-head{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){#app #view .planner-task-list .planner-task,#app #view .planner-check-progress i{transition:none}}
