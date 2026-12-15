@@ -452,22 +452,37 @@ function removeAvatar(){profileAvatar='';try{localStorage.removeItem('ex_avatar:
 async function pullProfile(){if(!token)return;try{const r=await fetch(aiBase()+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)return;const d=await r.json();user=d.name||user;mail=d.email||mail;profileAvatar=d.avatar_data||profileAvatar;$('uname').textContent=user;$('avatar').innerHTML=avatarMarkup();saveSession();if(page==='Settings'||page==='My Profile')render();}catch(e){}}
 async function saveProfile(){const n=$('profileName').value.trim(),e=$('profileEmail').value.trim().toLowerCase(),m=$('profileMsg');if(!n){m.textContent='Enter your full name.';return;}if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Enter a valid email address.';return;}if(profileAvatar&&profileAvatar.length>2100000){m.textContent='The selected photo is too large. Choose a smaller image.';return;}const oldMail=mail;try{if(token){const r=await fetch(aiBase()+'/api/me',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name:n,email:e,avatar_data:profileAvatar})});const d=await r.json().catch(()=>({}));if(!r.ok){m.textContent=d.detail||'Could not save profile changes.';return;}user=d.name;mail=d.email;profileAvatar=d.avatar_data||'';}else{const U=users();if(!U)return m.textContent='Browser storage is unavailable.';const oldKey=(oldMail||'').toLowerCase(),newKey=e;if(newKey!==oldKey&&U[newKey])return m.textContent='An account with this email already exists.';const account=U[oldKey];if(account){delete U[oldKey];account.name=n;U[newKey]=account;localStorage.setItem('ex_users',JSON.stringify(U));}for(const prefix of ['ex_state:','ex_skills:','ex_avatar:']){const val=localStorage.getItem(prefix+oldKey);if(val!==null){localStorage.setItem(prefix+newKey,val);if(oldKey!==newKey)localStorage.removeItem(prefix+oldKey);}}user=n;mail=e;if(profileAvatar)localStorage.setItem('ex_avatar:'+e,profileAvatar);else localStorage.removeItem('ex_avatar:'+e);}saveSession();$('uname').textContent=user;$('avatar').innerHTML=avatarMarkup();m.textContent='Profile updated successfully.';m.style.color='var(--ok)';render();}catch(err){m.textContent='Could not save profile. Check your connection and try again.';}}
 async function deleteAccount(){
- if(!token){alert('Please sign in again to delete your account.');return;}
- const confirmation=prompt('This permanently deletes your ElevateX account and all associated data. Type DELETE to confirm:');
+ const key=(mail||'').trim().toLowerCase();
+ if(!key){alert('Could not identify the signed-in account. Please sign in again and retry.');return;}
+ const confirmation=prompt('This permanently deletes your ElevateX account and its associated data. Type DELETE to confirm:');
  if(confirmation!=='DELETE')return;
+ const button=document.querySelector('.pref-danger .danger-btn');
+ if(button){button.disabled=true;button.textContent='Deleting…';}
  try{
-  const response=await fetch(aiBase()+'/api/me',{method:'DELETE',headers:{Authorization:'Bearer '+token}});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok){alert(data.detail||'Could not delete your account. Please try again.');return;}
-  const key=(mail||'').toLowerCase();
+  // Server-backed accounts must be deleted by the API; browser-only accounts are
+  // removed from this device's local account store.
+  if(token){
+   const response=await fetch((window.ELEVATEX_API||'')+'/api/me',{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'The server could not delete this account.');
+  }else{
+   const U=users();
+   if(!U||!Object.prototype.hasOwnProperty.call(U,key)){
+    throw new Error('This browser-only account could not be found on this device. Sign in again and retry.');
+   }
+   delete U[key];
+   localStorage.setItem('ex_users',JSON.stringify(U));
+  }
+  // Clear account-specific browser data only after the server/local deletion succeeds.
+  ['ex_state:','ex_skills:','ex_avatar:','ex_cover:','ex_description:'].forEach(prefix=>localStorage.removeItem(prefix+key));
   removeCurrentSavedAccount();
-  try{
-   ['ex_avatar:','ex_cover:','ex_description:'].forEach(prefix=>localStorage.removeItem(prefix+key));
-   localStorage.removeItem('ex_session');
-  }catch(_){}
+  localStorage.removeItem('ex_session');
   logout();
-  alert('Your ElevateX account and associated server data have been permanently deleted.');
- }catch(_){alert('The server could not be reached. Your account has not been deleted.');}
+  alert(token?'Your ElevateX account and associated server data have been permanently deleted.':'Your browser-only ElevateX account and its data have been deleted from this device.');
+ }catch(err){
+  alert(err&&err.message?err.message:'Could not delete your account. Please try again.');
+  if(button){button.disabled=false;button.textContent='Delete account';}
+ }
 }
 /* ---- Skill model: reference data, hand-written, NOT live market data ---- */
 const LV={Beginner:.25,Developing:.5,Proficient:.85};
