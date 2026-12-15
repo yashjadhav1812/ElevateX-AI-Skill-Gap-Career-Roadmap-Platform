@@ -1067,3 +1067,21 @@ html body #app button.signout-action.profile-signout {
   padding: 0 14px !important;
   font-size: 14px !important;
 }
+
+
+/* Slightly smaller Sign Out controls */
+html body #app button.signout-action,
+html body #app .who > button.signout-action,
+html body #app button.signout-action.profile-signout {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  gap: 6px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+}
+html body #app button.signout-action svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-basis: 15px !important;
+}
