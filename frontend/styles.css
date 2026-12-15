@@ -1206,3 +1206,53 @@ body > .image-editor-modal .image-editor-actions button:disabled{opacity:.4!impo
  body > .image-editor-modal .crop-controls{gap:8px!important;flex-wrap:wrap!important}
  body > .image-editor-modal .crop-controls input{order:3!important;flex-basis:100%!important}
 }
+
+
+/* Appearance preference controls */
+#app .theme-card{margin-bottom:16px}
+#app .theme-setting{display:block;border:0;padding:4px 0 0}
+#app .theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+#app .theme-option{position:relative;display:flex;align-items:center;gap:12px;min-width:0;text-align:left;padding:12px;border:1px solid rgba(192,132,252,.28);border-radius:14px;background:rgba(255,255,255,.035);color:inherit;transition:border-color .18s,background .18s,transform .18s}
+#app .theme-option:hover{transform:translateY(-2px);border-color:#a78bfa}
+#app .theme-option.selected{border-color:#a78bfa;background:rgba(124,58,237,.15);box-shadow:0 0 0 1px rgba(167,139,250,.2)}
+#app .theme-preview{width:42px;height:42px;flex:none;border-radius:10px;border:1px solid rgba(255,255,255,.2);padding:7px;display:flex;flex-direction:column;gap:4px}
+#app .theme-preview i{height:4px;border-radius:4px;background:currentColor;opacity:.75}
+#app .theme-preview i:nth-child(2){width:70%}#app .theme-preview i:nth-child(3){width:48%}
+#app .theme-dark{background:#171126;color:#d8c8ff}
+#app .theme-light{background:#fff;color:#4b3869;border-color:#ddd4eb}
+#app .theme-auto{background:linear-gradient(135deg,#fff 50%,#171126 50%);color:#8660c8}
+#app .theme-option-copy{display:grid;gap:3px;min-width:0}
+#app .theme-option-copy b{font-size:13px}
+#app .theme-option-copy small{font-size:10px;line-height:1.35;color:var(--note,#b9a8dc)}
+#app .theme-check{margin-left:auto;opacity:0;color:#a78bfa;font-weight:700}
+#app .theme-option.selected .theme-check{opacity:1}
+@media(max-width:760px){#app .theme-options{grid-template-columns:1fr}#app .theme-option{padding:10px}}
+/* Light appearance: keep the ElevateX purple identity while switching dashboard surfaces and text to a readable light palette. */
+html[data-theme="light"] #app{color:#211a2c!important;background:#f4f1f8!important}
+html[data-theme="light"] #app aside{background:#fff!important;color:#261d35!important;border-right:1px solid #e6deef!important}
+html[data-theme="light"] #app aside .logo{color:#261d35!important}
+html[data-theme="light"] #app .nav{color:#655a73!important}
+html[data-theme="light"] #app .nav:hover{background:#f2eaff!important;color:#4d2687!important}
+html[data-theme="light"] #app .nav[aria-current=page]{background:linear-gradient(135deg,#7929e8,#5e17c9)!important;color:#fff!important}
+html[data-theme="light"] #app main{background:#f4f1f8!important}
+html[data-theme="light"] #app .top{border-color:#e3dbea!important}
+html[data-theme="light"] #app .top h2,html[data-theme="light"] #app h1.pt,html[data-theme="light"] #app h3,html[data-theme="light"] #app #view .kpi .n{color:#251b32!important}
+html[data-theme="light"] #app .pt+p,html[data-theme="light"] #app .note,html[data-theme="light"] #app .kpi .l,html[data-theme="light"] #app .rows span{color:#70677b!important}
+html[data-theme="light"] #app #view>.card,html[data-theme="light"] #app #view .grid>.card,html[data-theme="light"] #app #view .profile-layout>.card,html[data-theme="light"] #app #view .settings-grid>.card,html[data-theme="light"] #app .kpi,html[data-theme="light"] #app .two>.card,html[data-theme="light"] #app .three>.card{background:#fff!important;color:#292137!important;border:1px solid #e4dceb!important;box-shadow:0 8px 24px rgba(40,24,65,.07)!important}
+html[data-theme="light"] #app #view .dash-hero{background:linear-gradient(120deg,#eee5ff,#fff)!important}
+html[data-theme="light"] #app #view .dash-hero h1,html[data-theme="light"] #app #view .dash-hero p{color:#302342!important}
+html[data-theme="light"] #app #view .act,html[data-theme="light"] #app #view .empty,html[data-theme="light"] #app #view .planner-task,html[data-theme="light"] #app #view .planner-tips>div,html[data-theme="light"] #app #view .cert-row,html[data-theme="light"] #app #view .jd-metrics>div,html[data-theme="light"] #app #view .jd-detail>div{background:#faf8fd!important;color:#30263d!important;border-color:#e7dfef!important}
+html[data-theme="light"] #app #view p,html[data-theme="light"] #app #view label,html[data-theme="light"] #app #view .rows,html[data-theme="light"] #app #view .setting-row,html[data-theme="light"] #app #view .planner-task span{color:#40364d}
+html[data-theme="light"] #app #view input:not([type=checkbox]),html[data-theme="light"] #app #view textarea,html[data-theme="light"] #app #view select{background:#fff!important;color:#292137!important;border-color:#d9cfe5!important}
+html[data-theme="light"] #app .search input{background:#fff!important;color:#292137!important;border-color:#ddd3e8!important}
+html[data-theme="light"] #app .search input::placeholder{color:#877d91!important}
+html[data-theme="light"] #app .sres{background:#fff!important;color:#292137!important;border-color:#e4dceb!important}
+html[data-theme="light"] #app .sres button{color:#292137!important}
+html[data-theme="light"] #app .setting-row{border-color:#e9e2ef!important}
+html[data-theme="light"] #app .theme-option{background:#faf8fd!important;color:#292137!important;border-color:#e4dceb!important}
+html[data-theme="light"] #app .theme-option.selected{background:#f1eaff!important;border-color:#9b70df!important}
+html[data-theme="light"] #app .theme-option-copy small{color:#746a80!important}
+html[data-theme="light"] #app .planner-progress{background:#f1eaff!important;border-color:#d9c8f4!important}
+html[data-theme="light"] #app .planner-progress b,html[data-theme="light"] #app .planner-progress span{color:#4d2687!important}
+html[data-theme="light"] #app .side-logout{border-color:#e9e2ef!important}
+html[data-theme="light"] #app .who{color:#332744!important}
