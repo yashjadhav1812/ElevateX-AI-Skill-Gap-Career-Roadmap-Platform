@@ -955,3 +955,30 @@ html body #app>aside#side>button.side-logout:hover{
   background-color:#850000 !important;
   border-color:#850000 !important;
 }
+
+/* Sign Out: exact deep-red treatment across header, profile and settings */
+html body #app .who > button.logout-btn,
+html body #app button.logout-btn,
+html body #app button.logout-btn.profile-signout{
+  background:#190C38 !important;
+  background-image:none !important;
+  color:#A30000 !important;
+  -webkit-text-fill-color:#A30000 !important;
+  border:2px solid #A30000 !important;
+  box-shadow:none !important;
+  filter:none !important;
+  text-shadow:none !important;
+}
+html body #app .who > button.logout-btn svg,
+html body #app button.logout-btn svg{
+  color:#A30000 !important;
+  stroke:#A30000 !important;
+}
+html body #app .who > button.logout-btn:hover,
+html body #app button.logout-btn:hover{
+  background:#190C38 !important;
+  border-color:#A30000 !important;
+  color:#A30000 !important;
+  -webkit-text-fill-color:#A30000 !important;
+  transform:translateY(-1px);
+}
