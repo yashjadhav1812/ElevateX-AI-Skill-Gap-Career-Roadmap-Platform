@@ -815,9 +815,9 @@ function rmProj(i){projects.splice(i,1);saveState();render();}
 function projectsView(v){
  const ro=target&&roleByName(target);
  const recs=ro?recommendedProjects(ro):ROLES.slice(0,3).flatMap(r=>recommendedProjects(r).slice(0,1));
- v.innerHTML=`<h1 class="pt">Projects & Portfolio</h1><p>Practical project recommendations matched to your target role and skill gaps.</p>
- <div class="grid two">
-  <div class="card"><h3>${ro?`Recommended for ${esc(ro[1])}`:'Starter gap projects'}</h3>
+ v.innerHTML=`<div class="page-intro"><div><span class="eyebrow">SHOWCASE YOUR ABILITY</span><h1 class="pt">Projects & Portfolio</h1><p>Turn your skill gaps into practical work and build a portfolio that demonstrates what you can do.</p></div></div>
+ <div class="grid two projects-layout">
+  <div class="card project-recommendations"><span class="eyebrow">BUILD WITH PURPOSE</span><h2>${ro?`Recommended for ${esc(ro[1])}`:'Starter gap projects'}</h2>
    ${recs.map(p=>{const added=projects.some(x=>x.title===p.title);return `<div class="qcard recommended-project"><h4>${esc(p.title)}</h4><p class="note" style="margin:0 0 8px">${esc(p.desc)}</p><div class="tags">${p.skills.map(s=>`<span class="tag ${skScore(s)<0.4?'sh':''}">${esc(s)}</span>`).join('')}</div><button class="${added?'sec':'pill'}" style="margin-top:8px;border-radius:999px;padding:7px 14px;font-size:12px" ${added?'disabled':''} onclick="addRecProject('${esc(p.title)}','${esc(p.skills.join(','))}')">${added?'Added to portfolio':'Start project'}</button></div>`;}).join('')}
   </div>
   <div class="card project-builder"><span class="eyebrow">YOUR WORKSPACE</span><h2>Your portfolio projects (${projects.length})</h2>
@@ -844,9 +844,9 @@ function rmCert(i){certs.splice(i,1);saveState();render();}
 function certsView(v){
  const ro=target&&roleByName(target);
  const recs=(ro&&CERT_RECS[ro[1]])||['Verify skills through projects and Skill Assessments first — add certifications only when they add clear value for your role.'];
- v.innerHTML=`<h1 class="pt">Certifications</h1><p>Optional credentials, tracked alongside verified skills and projects.</p>
- <div class="grid two">
-  <div class="card"><h3>${ro?`Optional credentials for ${esc(ro[1])}`:'Guidance'}</h3>${recs.map(c=>`<div class="act certification-recommendation"><i></i><div>${esc(c)}</div></div>`).join('')}</div>
+ v.innerHTML=`<div class="page-intro"><div><span class="eyebrow">CREDENTIALS & ACHIEVEMENTS</span><h1 class="pt">Certifications</h1><p>Keep your professional credentials organized and discover certifications relevant to your career direction.</p></div></div>
+ <div class="grid two certifications-layout">
+  <div class="card certification-guidance"><span class="eyebrow">RECOMMENDED FOR YOUR PATH</span><h2>${ro?`Optional credentials for ${esc(ro[1])}`:'Guidance'}</h2>${recs.map(c=>`<div class="act certification-recommendation"><i></i><div>${esc(c)}</div></div>`).join('')}</div>
   <div class="card certification-manager"><span class="eyebrow">YOUR ACHIEVEMENTS</span><h2>Your earned certifications (${certs.length})</h2>
    <div style="display:grid;gap:8px;margin-bottom:14px"><input id="cname" placeholder="Certification name"><input id="ciss" placeholder="Issuer (AWS, Coursera, Google)"><div class="row"><input id="cid" placeholder="Credential ID (optional)"><input id="cdate" type="date" aria-label="Issue date"></div><input id="curl" type="url" placeholder="Credential verification URL (optional)"><button class="pill" onclick="addCert()">Add certificate</button></div>
    ${certs.length?`<div class="rows">${certs.map((c,i)=>`<div><span><b>${esc(c.name)}</b> · ${esc(c.issuer)}<small>${esc(c.date||'Date not set')}${c.credential_id?' · ID: '+esc(c.credential_id):''}</small>${c.url&&/^https?:\/\//i.test(c.url)?`<a href="${esc(c.url)}" target="_blank" rel="noopener">Verify credential ↗</a>`:''}</span><button class="link" style="margin:0" onclick="rmCert(${i})">Remove</button></div>`).join('')}</div>`:'<div class="empty">No certifications recorded yet.</div>'}
