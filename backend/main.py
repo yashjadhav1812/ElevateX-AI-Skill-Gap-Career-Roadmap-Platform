@@ -443,6 +443,18 @@ def me(user: User = Depends(current_user), s: Session = Depends(db)):
     return {"id": user.id, "name": user.name, "email": user.email, "avatar_data": profile.avatar_data if profile else None}
 
 
+@app.delete("/api/me")
+def delete_me(user: User = Depends(current_user), s: Session = Depends(db)):
+    # Remove every user-owned record before deleting the account row.
+    s.execute(delete(PasswordResetToken).where(PasswordResetToken.user_id == user.id))
+    s.execute(delete(ChatMessage).where(ChatMessage.user_id == user.id))
+    s.execute(delete(UserProfile).where(UserProfile.user_id == user.id))
+    s.execute(delete(UserCareerState).where(UserCareerState.user_id == user.id))
+    s.delete(user)
+    s.commit()
+    return {"message": "Your account and associated data have been permanently deleted."}
+
+
 @app.put("/api/me")
 def update_me(body: ProfileUpdate, user: User = Depends(current_user), s: Session = Depends(db)):
     name = body.name.strip()
