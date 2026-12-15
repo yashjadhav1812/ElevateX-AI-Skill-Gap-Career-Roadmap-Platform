@@ -1672,3 +1672,38 @@ html[data-theme="light"] #app #view .pref-danger .danger-btn{
     min-height:42px;
   }
 }
+
+
+/* Settings sign-out control: center the label precisely inside the button */
+#app #view .pref-security-actions{
+  align-items:center;
+}
+#app #view .pref-security-actions .signout-action{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  min-width:104px!important;
+  min-height:38px!important;
+  height:38px!important;
+  margin:0!important;
+  padding:0 15px!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  font-family:inherit!important;
+  font-size:11px!important;
+  font-weight:700!important;
+}
+#app #view .pref-security-actions .signout-action::before,
+#app #view .pref-security-actions .signout-action::after{
+  content:none!important;
+  display:none!important;
+}
+@media(max-width:560px){
+  #app #view .pref-security-actions .signout-action{
+    min-width:96px!important;
+  }
+}
