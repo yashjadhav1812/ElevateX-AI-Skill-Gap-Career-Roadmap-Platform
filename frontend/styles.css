@@ -1228,13 +1228,13 @@ body > .image-editor-modal .image-editor-actions button:disabled{opacity:.4!impo
 #app .theme-option.selected .theme-check{opacity:1}
 @media(max-width:760px){#app .theme-options{grid-template-columns:1fr}#app .theme-option{padding:10px}}
 /* Light appearance: keep the ElevateX purple identity while switching dashboard surfaces and text to a readable light palette. */
-html[data-theme="light"] #app{color:#211a2c!important;background:#f4f1f8!important}
+html[data-theme="light"] #app{color:#211a2c!important;background:#fff!important}
 html[data-theme="light"] #app aside{background:#fff!important;color:#261d35!important;border-right:1px solid #e6deef!important}
 html[data-theme="light"] #app aside .logo{color:#261d35!important}
 html[data-theme="light"] #app .nav{color:#655a73!important}
 html[data-theme="light"] #app .nav:hover{background:#f2eaff!important;color:#4d2687!important}
 html[data-theme="light"] #app .nav[aria-current=page]{background:linear-gradient(135deg,#7929e8,#5e17c9)!important;color:#fff!important}
-html[data-theme="light"] #app main{background:#f4f1f8!important}
+html[data-theme="light"] #app main{background:#fff!important}
 html[data-theme="light"] #app .top{border-color:#e3dbea!important}
 html[data-theme="light"] #app .top h2,html[data-theme="light"] #app h1.pt,html[data-theme="light"] #app h3,html[data-theme="light"] #app #view .kpi .n{color:#251b32!important}
 html[data-theme="light"] #app .pt+p,html[data-theme="light"] #app .note,html[data-theme="light"] #app .kpi .l,html[data-theme="light"] #app .rows span{color:#70677b!important}
