@@ -778,11 +778,13 @@ html body #app .who button.logout-btn{margin-left:8px !important;flex:0 0 auto !
 #app #navs .nav svg{
   transition:none !important;
 }
-#app #navs .nav:hover{
+#app #navs .nav:hover,
+#app #navs .nav:focus-visible{
   transform:none !important;
-  background:#1f2937 !important;
+  background:#4B168C !important;
   background-image:none !important;
-  border-color:#374151 !important;
+  border-color:#8B5CF6 !important;
+  color:#ffffff !important;
   box-shadow:none !important;
 }
 #app #navs .nav[aria-current="page"]{
