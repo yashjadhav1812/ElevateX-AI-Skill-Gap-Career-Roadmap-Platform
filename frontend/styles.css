@@ -1256,3 +1256,24 @@ html[data-theme="light"] #app .planner-progress{background:#f1eaff!important;bor
 html[data-theme="light"] #app .planner-progress b,html[data-theme="light"] #app .planner-progress span{color:#4d2687!important}
 html[data-theme="light"] #app .side-logout{border-color:#e9e2ef!important}
 html[data-theme="light"] #app .who{color:#332744!important}
+
+
+/* Landing page: one consistent horizontal content boundary from hero through About */
+#land:not(.login-mode) .hero,
+#land:not(.login-mode) .lsec,
+#land:not(.login-mode) .about-sec{
+  width:min(1500px,100%)!important;
+  max-width:1500px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  padding-left:clamp(24px,5vw,72px)!important;
+  padding-right:clamp(24px,5vw,72px)!important;
+}
+@media(max-width:520px){
+  #land:not(.login-mode) .hero,
+  #land:not(.login-mode) .lsec,
+  #land:not(.login-mode) .about-sec{
+    padding-left:18px!important;
+    padding-right:18px!important;
+  }
+}
