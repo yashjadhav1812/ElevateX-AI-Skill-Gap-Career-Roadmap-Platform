@@ -1045,3 +1045,25 @@ html body #app button.signout-action:focus-visible {
 html body #app .profile-signout {
   width: 100% !important;
 }
+
+
+/* Compact Sign Out controls — reduce button footprint without changing its color */
+html body #app button.signout-action,
+html body #app .who > button.signout-action {
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  gap: 7px !important;
+  border-width: 1.5px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+}
+html body #app button.signout-action svg {
+  width: 16px !important;
+  height: 16px !important;
+  flex-basis: 16px !important;
+}
+html body #app button.signout-action.profile-signout {
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  font-size: 14px !important;
+}
