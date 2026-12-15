@@ -265,22 +265,136 @@ function closeNotifs(){
  const p=$('npanel'),b=$('notifBtn');if(!p||!b)return;
  p.classList.add('hide');b.setAttribute('aria-expanded','false');
 }
-function profile(v){const local=!(window.ELEVATEX_API);v.innerHTML=`<div class="page-head"><div><h1 class="pt">My Profile</h1><p>Your personal ElevateX identity and career workspace.</p></div><button class="sec" onclick="go('Settings')">Edit profile</button></div><div class="profile-layout"><section class="card profile-card"><div class="profile-cover ${profileCover?'has-cover':''}" ${profileCover?`style="background-image:url('${profileCover}')"`:''} role="button" tabindex="0" aria-label="Edit cover image" title="Click to edit cover image" onclick="openImageEditor('cover')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageEditor('cover')}"></div><div class="profile-main"><div class="profile-photo-wrap"><button class="profile-large-avatar profile-photo-trigger" type="button" onclick="openImageEditor('avatar')" title="Edit profile photo" aria-label="Edit profile photo">${avatarMarkup()}</button></div><div class="profile-name"><h2>${esc(user)}</h2><p>${esc(mail||'Email not available')}</p><span class="tag">${local?'Browser account':'Cloud account'}</span></div><button class="sec switch-account" onclick="switchAccount()">⇄ Switch account</button></div><div class="profile-description"><div class="profile-section-head"><div><h3>About</h3></div><button class="about-edit-button" type="button" onclick="toggleDescriptionEditor()" title="Edit description" aria-label="Edit description"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></div><div id="profileDescriptionView" class="profile-description-view">${profileDescription?esc(profileDescription):'<span class="note">Add a short introduction about yourself, your skills and career goals.</span>'}</div><div id="profileDescriptionEditor" class="profile-description-editor hide"><textarea id="profileDescription" rows="4" maxlength="600" placeholder="Write a short description about yourself, your skills, interests and career goals…">${esc(profileDescription)}</textarea><div class="profile-description-actions"><span class="note">Up to 600 characters</span><div><button class="sec" type="button" onclick="toggleDescriptionEditor(false)">Cancel</button> <button class="pill" onclick="saveProfileDescription()">Save</button></div></div></div></div><div class="profile-links"><button class="profile-link" onclick="go('Projects & Portfolio')"><b>Projects & portfolio</b><span>Manage your work and links →</span></button><button class="profile-link" onclick="go('Certifications')"><b>Certificates</b><span>Track credentials and proof →</span></button><button class="profile-link" onclick="go('Settings')"><b>Account settings</b><span>Update your account details →</span></button></div></section><section class="card profile-side"><h3>Career snapshot</h3><div class="rows"><div><span>Target role</span><b>${esc(target||'Not selected')}</b></div><div><span>Skills added</span><b>${Object.keys(skills).length}</b></div><div><span>Projects</span><b>${projects.length}</b></div><div><span>Certificates</span><b>${certs.length}</b></div></div><button class="signout-action profile-signout" onclick="logout()">Sign Out</button></section></div><div id="imageEditor" class="image-editor-modal hide" role="dialog" aria-modal="true" aria-labelledby="imageEditorTitle"><div class="image-editor-panel"><div class="image-editor-head"><div><h2 id="imageEditorTitle">Edit image</h2><p id="imageEditorHint">Choose and crop your image.</p></div><button class="image-editor-close" type="button" onclick="closeImageEditor()" aria-label="Close">×</button></div><input id="imageEditorFile" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" onchange="loadImageForCrop(event)"><div id="cropStage" class="crop-stage crop-avatar"><img id="cropImage" alt="Image crop preview" draggable="false"></div><div class="crop-controls"><label for="cropZoom">Zoom</label><input id="cropZoom" type="range" min="1" max="3" step=".01" value="1" oninput="updateCropZoom(this.value)"><button type="button" class="sec" onclick="resetCrop()">Reset crop</button></div><div class="image-editor-actions"><button type="button" class="sec" onclick="closeImageEditor()">Cancel</button><button type="button" class="pill" id="saveCropButton" onclick="saveCroppedImage()" disabled>Use this image</button></div></div></div>`; }
-let cropType='avatar',cropImageObject=null,cropScale=1,cropLeft=0,cropTop=0,cropBase=1,cropDragging=false,cropPointer=null;
-function openImageEditor(type){cropType=type;const modal=$('imageEditor'),stage=$('cropStage'),title=$('imageEditorTitle'),hint=$('imageEditorHint');if(!modal)return;document.body.appendChild(modal);modal.classList.toggle('crop-cover',type==='cover');stage.classList.toggle('crop-cover',type==='cover');stage.classList.toggle('crop-avatar',type==='avatar');title.textContent=type==='cover'?'Edit cover image':'Edit profile photo';hint.textContent=type==='cover'?'Drag to position your cover, then adjust zoom.':'Drag to position your photo, then adjust zoom.';$('imageEditorFile').value='';$('cropImage').removeAttribute('src');$('saveCropButton').disabled=true;cropImageObject=null;modal.classList.remove('hide');$('imageEditorFile').click();}
-function closeImageEditor(){const m=$('imageEditor');if(m)m.remove();cropDragging=false;}
-function loadImageForCrop(ev){const file=ev.target.files&&ev.target.files[0];if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){alert('Choose a PNG, JPG or WebP image smaller than 8 MB.');ev.target.value='';return;}const url=URL.createObjectURL(file),img=$('cropImage');img.onload=()=>{cropImageObject=img;resetCrop();$('saveCropButton').disabled=false;};img.onerror=()=>alert('This image could not be opened. Please choose another image.');img.src=url;}
-function cropGeometry(){const stage=$('cropStage'),img=$('cropImage');if(!stage||!img||!cropImageObject)return null;const w=stage.clientWidth,h=stage.clientHeight,base=Math.max(w/img.naturalWidth,h/img.naturalHeight);return {w,h,base,scale:base*cropScale};}
-function resetCrop(){if(!cropImageObject)return;const g=cropGeometry();if(!g)return;cropScale=1;cropBase=g.base;const w=cropImageObject.naturalWidth*g.base,h=cropImageObject.naturalHeight*g.base;cropLeft=(g.w-w)/2;cropTop=(g.h-h)/2;$('cropZoom').value='1';positionCropImage();}
-function positionCropImage(){const g=cropGeometry();if(!g)return;const img=$('cropImage');img.style.width=(cropImageObject.naturalWidth*g.scale)+'px';img.style.height=(cropImageObject.naturalHeight*g.scale)+'px';img.style.left=cropLeft+'px';img.style.top=cropTop+'px';}
-function updateCropZoom(value){if(!cropImageObject)return;const g=cropGeometry(),old=g.scale,cx=g.w/2,cy=g.h/2;cropScale=Number(value);const next=cropGeometry().scale;cropLeft=cx-(cx-cropLeft)*next/old;cropTop=cy-(cy-cropTop)*next/old;positionCropImage();}
-function startCropDrag(e){if(!cropImageObject)return;cropDragging=true;cropPointer={x:e.clientX,y:e.clientY,left:cropLeft,top:cropTop};$('cropStage').setPointerCapture(e.pointerId);}
-function moveCropDrag(e){if(!cropDragging||!cropPointer)return;cropLeft=cropPointer.left+e.clientX-cropPointer.x;cropTop=cropPointer.top+e.clientY-cropPointer.y;positionCropImage();}
+function profile(v){const local=!(window.ELEVATEX_API);v.innerHTML=`<div class="page-head"><div><h1 class="pt">My Profile</h1><p>Your personal ElevateX identity and career workspace.</p></div><button class="sec" onclick="go('Settings')">Edit profile</button></div><div class="profile-layout"><section class="card profile-card"><div class="profile-cover ${profileCover?'has-cover':''}" ${profileCover?`style="background-image:url('${profileCover}')"`:''} role="button" tabindex="0" aria-label="Edit cover image" title="Click to edit cover image" onclick="openImageEditor('cover')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openImageEditor('cover')}"></div><div class="profile-main"><div class="profile-photo-wrap"><button class="profile-large-avatar profile-photo-trigger" type="button" onclick="openImageEditor('avatar')" title="Edit profile photo" aria-label="Edit profile photo">${avatarMarkup()}</button></div><div class="profile-name"><h2>${esc(user)}</h2><p>${esc(mail||'Email not available')}</p><span class="tag">${local?'Browser account':'Cloud account'}</span></div><button class="sec switch-account" onclick="switchAccount()">⇄ Switch account</button></div><div class="profile-description"><div class="profile-section-head"><div><h3>About</h3></div><button class="about-edit-button" type="button" onclick="toggleDescriptionEditor()" title="Edit description" aria-label="Edit description"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button></div><div id="profileDescriptionView" class="profile-description-view">${profileDescription?esc(profileDescription):'<span class="note">Add a short introduction about yourself, your skills and career goals.</span>'}</div><div id="profileDescriptionEditor" class="profile-description-editor hide"><textarea id="profileDescription" rows="4" maxlength="600" placeholder="Write a short description about yourself, your skills, interests and career goals…">${esc(profileDescription)}</textarea><div class="profile-description-actions"><span class="note">Up to 600 characters</span><div><button class="sec" type="button" onclick="toggleDescriptionEditor(false)">Cancel</button> <button class="pill" onclick="saveProfileDescription()">Save</button></div></div></div></div><div class="profile-links"><button class="profile-link" onclick="go('Projects & Portfolio')"><b>Projects & portfolio</b><span>Manage your work and links →</span></button><button class="profile-link" onclick="go('Certifications')"><b>Certificates</b><span>Track credentials and proof →</span></button><button class="profile-link" onclick="go('Settings')"><b>Account settings</b><span>Update your account details →</span></button></div></section><section class="card profile-side"><h3>Career snapshot</h3><div class="rows"><div><span>Target role</span><b>${esc(target||'Not selected')}</b></div><div><span>Skills added</span><b>${Object.keys(skills).length}</b></div><div><span>Projects</span><b>${projects.length}</b></div><div><span>Certificates</span><b>${certs.length}</b></div></div><button class="signout-action profile-signout" onclick="logout()">Sign Out</button></section></div><div id="imageEditor" class="image-editor-modal hide" role="dialog" aria-modal="true" aria-labelledby="imageEditorTitle"><div class="image-editor-panel"><div class="image-editor-head"><div><h2 id="imageEditorTitle">Edit image</h2><p id="imageEditorHint">Choose and crop your image.</p></div><button class="image-editor-close" type="button" onclick="closeImageEditor()" aria-label="Close">×</button></div><input id="imageEditorFile" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden" onchange="loadImageForCrop(event)"><div id="cropStage" class="crop-stage crop-avatar"><img id="cropImage" alt="Image crop preview" draggable="false"><div class="crop-empty-state" id="cropEmptyState"><b>Choose an image to begin</b><span>PNG, JPG or WebP · up to 8 MB</span><button type="button" class="pill" onclick="openCropFilePicker()">Choose image</button></div></div><div class="crop-controls"><label for="cropZoom">Zoom</label><input id="cropZoom" type="range" min="1" max="3" step=".01" value="1" oninput="updateCropZoom(this.value)"><button type="button" class="sec" onclick="resetCrop()">Reset crop</button></div><div class="image-editor-actions"><button type="button" class="sec" onclick="closeImageEditor()">Cancel</button><button type="button" class="pill" id="saveCropButton" onclick="saveCroppedImage()" disabled>Use this image</button></div></div></div>`; }
+let cropType='avatar',cropImageObject=null,cropImageUrl=null,cropScale=1,cropLeft=0,cropTop=0,cropDragging=false,cropPointer=null;
+function openImageEditor(type){
+ const modal=$('imageEditor');if(!modal)return;
+ cropType=type==='cover'?'cover':'avatar';
+ const stage=$('cropStage');
+ document.body.appendChild(modal);
+ modal.classList.remove('hide');
+ stage.classList.toggle('crop-cover',cropType==='cover');
+ stage.classList.toggle('crop-avatar',cropType==='avatar');
+ $('imageEditorTitle').textContent=cropType==='cover'?'Edit cover image':'Edit profile photo';
+ $('imageEditorHint').textContent=cropType==='cover'?'Choose an image, drag to position it and adjust the crop.':'Choose a photo, drag to position it and adjust the crop.';
+ $('imageEditorFile').value='';
+ $('cropImage').removeAttribute('src');
+ $('cropImage').style.cssText='';
+ $('cropEmptyState').classList.remove('hide');
+ stage.classList.remove('has-image');
+ $('cropZoom').value='1';
+ $('cropZoom').disabled=true;
+ $('saveCropButton').disabled=true;
+ cropImageObject=null;cropScale=1;cropLeft=0;cropTop=0;cropDragging=false;cropPointer=null;
+ stage.onpointerdown=startCropDrag;
+ stage.onpointermove=moveCropDrag;
+ stage.onpointerup=endCropDrag;
+ stage.onpointercancel=endCropDrag;
+}
+function openCropFilePicker(){if($('imageEditorFile'))$('imageEditorFile').click();}
+function closeImageEditor(){
+ const modal=$('imageEditor');if(modal)modal.remove();
+ cropDragging=false;cropPointer=null;
+ if(cropImageUrl){URL.revokeObjectURL(cropImageUrl);cropImageUrl=null;}
+ cropImageObject=null;
+}
+function loadImageForCrop(ev){
+ const file=ev.target.files&&ev.target.files[0];if(!file)return;
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>8*1024*1024){alert('Choose a PNG, JPG or WebP image smaller than 8 MB.');ev.target.value='';return;}
+ if(cropImageUrl)URL.revokeObjectURL(cropImageUrl);
+ cropImageUrl=URL.createObjectURL(file);
+ const img=$('cropImage');
+ img.onload=()=>{
+  cropImageObject=img;
+  $('cropEmptyState').classList.add('hide');
+  $('cropStage').classList.add('has-image');
+  $('cropZoom').disabled=false;
+  $('saveCropButton').disabled=false;
+  requestAnimationFrame(()=>resetCrop());
+ };
+ img.onerror=()=>{alert('This image could not be opened. Please choose another image.');$('saveCropButton').disabled=true;};
+ img.src=cropImageUrl;
+}
+function cropGeometry(){
+ const stage=$('cropStage');if(!stage||!cropImageObject)return null;
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h||!cropImageObject.naturalWidth||!cropImageObject.naturalHeight)return null;
+ const base=Math.max(w/cropImageObject.naturalWidth,h/cropImageObject.naturalHeight);
+ return {w,h,base,scale:base*cropScale};
+}
+function clampCropPosition(){
+ const g=cropGeometry();if(!g)return;
+ const iw=cropImageObject.naturalWidth*g.scale,ih=cropImageObject.naturalHeight*g.scale;
+ cropLeft=Math.min(0,Math.max(g.w-iw,cropLeft));
+ cropTop=Math.min(0,Math.max(g.h-ih,cropTop));
+}
+function resetCrop(){
+ if(!cropImageObject)return;
+ cropScale=1;
+ const g=cropGeometry();if(!g)return;
+ cropLeft=(g.w-cropImageObject.naturalWidth*g.scale)/2;
+ cropTop=(g.h-cropImageObject.naturalHeight*g.scale)/2;
+ $('cropZoom').value='1';
+ positionCropImage();
+}
+function positionCropImage(){
+ const g=cropGeometry();if(!g)return;
+ clampCropPosition();
+ const img=$('cropImage');
+ img.style.width=(cropImageObject.naturalWidth*g.scale)+'px';
+ img.style.height=(cropImageObject.naturalHeight*g.scale)+'px';
+ img.style.left=cropLeft+'px';img.style.top=cropTop+'px';
+}
+function updateCropZoom(value){
+ if(!cropImageObject)return;
+ const before=cropGeometry();if(!before)return;
+ const cx=before.w/2,cy=before.h/2,oldScale=before.scale;
+ cropScale=Math.max(1,Math.min(4,Number(value)||1));
+ const after=cropGeometry();if(!after)return;
+ cropLeft=cx-(cx-cropLeft)*after.scale/oldScale;
+ cropTop=cy-(cy-cropTop)*after.scale/oldScale;
+ positionCropImage();
+}
+function startCropDrag(e){
+ if(!cropImageObject||e.button!==0)return;
+ cropDragging=true;
+ cropPointer={x:e.clientX,y:e.clientY,left:cropLeft,top:cropTop};
+ try{$('cropStage').setPointerCapture(e.pointerId);}catch(_){}
+}
+function moveCropDrag(e){
+ if(!cropDragging||!cropPointer)return;
+ cropLeft=cropPointer.left+e.clientX-cropPointer.x;
+ cropTop=cropPointer.top+e.clientY-cropPointer.y;
+ positionCropImage();
+}
 function endCropDrag(){cropDragging=false;cropPointer=null;}
-document.addEventListener('pointerdown',e=>{if(e.target&&e.target.id==='cropImage')startCropDrag(e);});
-document.addEventListener('pointermove',moveCropDrag);document.addEventListener('pointerup',endCropDrag);document.addEventListener('pointercancel',endCropDrag);
-window.addEventListener('resize',()=>{if(cropImageObject&&!$('imageEditor')?.classList.contains('hide')){const ratio=cropScale;resetCrop();cropScale=ratio;$('cropZoom').value=String(ratio);positionCropImage();}});
-function saveCroppedImage(){if(!cropImageObject)return;const g=cropGeometry();if(!g)return;const canvas=document.createElement('canvas'),ratio=cropType==='cover'?3:1,outW=cropType==='cover'?1500:900,outH=outW/ratio;canvas.width=outW;canvas.height=outH;const sx=(0-cropLeft)/g.scale,sy=(0-cropTop)/g.scale,sw=g.w/g.scale,sh=g.h/g.scale;const ctx=canvas.getContext('2d');ctx.drawImage(cropImageObject,sx,sy,sw,sh,0,0,outW,outH);const result=canvas.toDataURL('image/jpeg',.9),key=(mail||'').toLowerCase();try{if(cropType==='cover'){profileCover=result;localStorage.setItem('ex_cover:'+key,result);}else{profileAvatar=result;localStorage.setItem('ex_avatar:'+key,result);}$('avatar').innerHTML=avatarMarkup();closeImageEditor();render();}catch(e){alert('Could not save this image in browser storage. Try a smaller image.');}}
+window.addEventListener('resize',()=>{
+ if(!cropImageObject||!document.body.contains($('imageEditor')))return;
+ const old=$('cropStage'),ratio=cropScale;
+ if(!old.clientWidth||!old.clientHeight)return;
+ cropScale=1;resetCrop();cropScale=ratio;
+ const g=cropGeometry();if(!g)return;
+ const iw=cropImageObject.naturalWidth*g.scale,ih=cropImageObject.naturalHeight*g.scale;
+ cropLeft=(g.w-iw)/2;cropTop=(g.h-ih)/2;
+ positionCropImage();
+});
+function saveCroppedImage(){
+ if(!cropImageObject)return;
+ const g=cropGeometry();if(!g)return;
+ clampCropPosition();
+ const canvas=document.createElement('canvas'),outW=cropType==='cover'?1500:900,outH=cropType==='cover'?500:900;
+ canvas.width=outW;canvas.height=outH;
+ const sx=-cropLeft/g.scale,sy=-cropTop/g.scale,sw=g.w/g.scale,sh=g.h/g.scale;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.drawImage(cropImageObject,sx,sy,sw,sh,0,0,outW,outH);
+ const result=canvas.toDataURL('image/jpeg',.9),key=(mail||'').toLowerCase();
+ try{
+  if(cropType==='cover'){profileCover=result;localStorage.setItem('ex_cover:'+key,result);}
+  else{profileAvatar=result;localStorage.setItem('ex_avatar:'+key,result);}
+  $('avatar').innerHTML=avatarMarkup();
+  closeImageEditor();render();
+ }catch(e){alert('Could not save this image in browser storage. Try a smaller image.');}
+}
 function toggleDescriptionEditor(show){const editor=$('profileDescriptionEditor'),view=$('profileDescriptionView');if(!editor||!view)return;const open=show===undefined?editor.classList.contains('hide'):show;editor.classList.toggle('hide',!open);view.classList.toggle('hide',open);if(open){const el=$('profileDescription');el.value=profileDescription;el.focus();}}
 function saveProfileDescription(){const el=$('profileDescription');if(!el)return;profileDescription=el.value.trim();try{localStorage.setItem('ex_description:'+(mail||'').toLowerCase(),profileDescription);const view=$('profileDescriptionView');view.innerHTML=profileDescription?esc(profileDescription):'<span class="note">Add a short introduction about yourself, your skills and career goals.</span>';toggleDescriptionEditor(false);}catch(e){alert('Could not save your description in this browser.');}}
 function switchAccount(){logout();}
