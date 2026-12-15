@@ -1109,3 +1109,18 @@ html body #app button.signout-action svg {
 #app #view .planner-task-list .planner-task.done .planner-task-copy b{color:#c4b5d9;text-decoration:line-through}
 @media(max-width:560px){#app #view .planner-checklist{padding:16px!important}#app #view .planner-task-list .planner-task{grid-template-columns:34px 18px minmax(0,1fr);gap:9px;padding:11px}#app #view .planner-task-list .planner-task em{grid-column:3;justify-self:start;margin-top:-2px}#app #view .planner-checklist-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){#app #view .planner-task-list .planner-task,#app #view .planner-check-progress i{transition:none}}
+
+/* Weekly checklist: day → skill → time → checkbox, with a divider per day */
+#app #view .planner-checklist{padding:24px!important}
+#app #view .planner-task-list{display:flex!important;flex-direction:column!important;gap:0!important}
+#app #view .planner-task-list .planner-task{display:grid!important;grid-template-columns:92px minmax(0,1fr) 64px 24px!important;align-items:center!important;column-gap:16px!important;min-height:66px!important;margin:0!important;padding:12px 8px!important;border:0!important;border-bottom:1px solid rgba(196,181,253,.22)!important;border-radius:0!important;background:transparent!important;transform:none!important;box-shadow:none!important}
+#app #view .planner-task-list .planner-task:last-child{border-bottom:0!important}
+#app #view .planner-task-list .planner-task:hover{background:rgba(139,92,246,.075)!important;border-color:rgba(196,181,253,.22)!important}
+#app #view .planner-day{justify-self:start;min-width:76px;min-height:32px;padding:0 10px!important;font-size:11px!important}
+#app #view .planner-task-copy{grid-column:2;grid-row:1}
+#app #view .planner-task-copy b{font-size:14px!important}
+#app #view .planner-task-copy small{margin-top:3px!important}
+#app #view .planner-task-list .planner-task em{grid-column:3;grid-row:1;justify-self:end;min-width:48px;text-align:center;padding:6px 8px!important;font-size:11px!important}
+#app #view .planner-task-list .planner-task input{grid-column:4;grid-row:1;justify-self:end;width:18px!important;height:18px!important;margin:0!important;accent-color:#a78bfa;cursor:pointer}
+#app #view .planner-task-list .planner-task.done{background:rgba(34,197,94,.045)!important}
+@media(max-width:560px){#app #view .planner-checklist{padding:16px!important}#app #view .planner-task-list .planner-task{grid-template-columns:64px minmax(0,1fr) 48px 20px!important;column-gap:8px!important;min-height:62px!important;padding:10px 2px!important}#app #view .planner-day{min-width:60px;padding:0 6px!important;font-size:10px!important}#app #view .planner-task-copy b{font-size:12px!important}#app #view .planner-task-copy small{font-size:10px!important}#app #view .planner-task-list .planner-task em{min-width:42px;font-size:10px!important}#app #view .planner-task-list .planner-task input{width:17px!important;height:17px!important}}
