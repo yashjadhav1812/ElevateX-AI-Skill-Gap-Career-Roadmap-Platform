@@ -904,3 +904,54 @@ html body #app>aside#side>button.side-logout:focus-visible{
   color:#ffffff !important;
   -webkit-text-fill-color:#ffffff !important;
 }
+
+/* Final authoritative Sign Out color override — exact requested #A30000 */
+html body #app .who button.logout-btn,
+html body #app button.logout-btn,
+html body #app button.profile-signout,
+html body #app .profile-signout button,
+html body #app>aside#side>button.side-logout{
+  border-color:#A30000 !important;
+  outline-color:#A30000 !important;
+}
+html body #app .who button.logout-btn,
+html body #app button.logout-btn,
+html body #app button.profile-signout,
+html body #app .profile-signout button{
+  background-color:rgba(163,0,0,.14) !important;
+  background-image:none !important;
+  color:#A30000 !important;
+  -webkit-text-fill-color:#A30000 !important;
+  box-shadow:inset 0 0 0 1px rgba(163,0,0,.12) !important;
+}
+html body #app .who button.logout-btn svg,
+html body #app button.logout-btn svg,
+html body #app button.profile-signout svg,
+html body #app .profile-signout button svg{
+  color:#A30000 !important;
+  stroke:#A30000 !important;
+}
+html body #app .who button.logout-btn:hover,
+html body #app button.logout-btn:hover,
+html body #app button.profile-signout:hover,
+html body #app .profile-signout button:hover{
+  background-color:rgba(163,0,0,.24) !important;
+  border-color:#A30000 !important;
+  color:#A30000 !important;
+  -webkit-text-fill-color:#A30000 !important;
+}
+html body #app>aside#side>button.side-logout{
+  background-color:#A30000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+  -webkit-text-fill-color:#ffffff !important;
+  box-shadow:0 4px 12px rgba(163,0,0,.22) !important;
+}
+html body #app>aside#side>button.side-logout svg{
+  color:#ffffff !important;
+  stroke:#ffffff !important;
+}
+html body #app>aside#side>button.side-logout:hover{
+  background-color:#850000 !important;
+  border-color:#850000 !important;
+}
